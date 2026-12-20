@@ -4,6 +4,7 @@
 import { existsSync } from "node:fs";
 import { join, normalize, sep } from "node:path";
 import index from "./index.html";
+import og from "./og/og.html";
 
 const ROOT = join(import.meta.dir, "..");
 const REAL = join(ROOT, "data/site");
@@ -19,7 +20,7 @@ const LEDGER = join(ROOT, "ledger");
 async function serveLedger(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const rel = decodeURIComponent(url.pathname.replace(/^\/ledger\/?/, ""));
-  if (!rel) {
+  if (!rel || rel === "index.json") {
     // index: [{file, sha256, sealedAt, count}] from *.sha256 sidecar files
     const out: { file: string; sha256: string; sealedAt?: string; count?: number }[] = [];
     if (existsSync(LEDGER)) {
@@ -81,6 +82,7 @@ const server = Bun.serve({
   port,
   routes: {
     "/": index,
+    "/og": og,
     "/data/*": serveData,
     "/ledger/": serveLedger,
     "/ledger/*": serveLedger,

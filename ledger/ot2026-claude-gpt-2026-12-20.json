@@ -1,0 +1,879 @@
+{
+  "title": "Jev v. The Court — Claude and GPT predictions on the same 20 undecided cases, U.S. Supreme Court October Term 2026",
+  "models": [
+    {
+      "id": "claude-opus-5-5",
+      "label": "Claude Opus 5.5",
+      "via": "Claude Code CLI 2.1.351, effort high, all tools disabled"
+    },
+    {
+      "id": "gpt-6.2-sol",
+      "label": "GPT-6.2",
+      "via": "Codex CLI 0.178.0, reasoning effort high, read-only sandbox, no network"
+    }
+  ],
+  "method": "Each model read the same facts, question presented and oral-argument transcript Jev read (same 24k-token cap), with no tools, no internet and no access to any decision, and returned p_petitioner and a probability for each justice. prediction = petitioner if p_petitioner >= 0.5.",
+  "sealed_at": "2026-12-20T11:09:58.211Z",
+  "predictions": [
+    {
+      "docket": "25-159",
+      "case": "Hoffmann v. WBI Energy Transmission, Inc.",
+      "argued": "2026-11-09",
+      "petitioner": "Leonard W. Hoffmann",
+      "respondent": "WBI Energy Transmission, Inc.",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.18,
+          "justices": {
+            "Roberts": 0.1,
+            "Thomas": 0.25,
+            "Alito": 0.2,
+            "Sotomayor": 0.15,
+            "Kagan": 0.15,
+            "Gorsuch": 0.5,
+            "Kavanaugh": 0.1,
+            "Barrett": 0.25,
+            "Jackson": 0.12
+          },
+          "reason": "Most justices, including Roberts, Sotomayor, Kagan, Kavanaugh, and Jackson, pushed back hard on separating eminent domain from compensation and pointed to Miller and the contrasting General Bridge Act, which suggests the Court will affirm that the federal compensation standard governs.",
+          "predicted_at": "2026-12-20T11:06:06.178Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "respondent",
+          "p_petitioner": 0.08,
+          "justices": {
+            "Roberts": 0.03,
+            "Thomas": 0.48,
+            "Alito": 0.22,
+            "Sotomayor": 0.12,
+            "Kagan": 0.28,
+            "Gorsuch": 0.72,
+            "Kavanaugh": 0.04,
+            "Barrett": 0.46,
+            "Jackson": 0.08
+          },
+          "reason": "The questioning suggests a majority will read the Natural Gas Act’s delegation of federal eminent domain power to carry the federal compensation standard, which excludes attorney’s fees absent statutory authorization.",
+          "predicted_at": "2026-12-20T11:06:18.602Z"
+        }
+      }
+    },
+    {
+      "docket": "25-170",
+      "case": "Suncor Energy (U.S.A.) Inc. v. County Commissioners of Boulder County",
+      "argued": "2026-10-05",
+      "petitioner": "Suncor Energy (U.S.A.) Inc.",
+      "respondent": "County Commissioners of Boulder County",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.76,
+          "justices": {
+            "Roberts": 0.78,
+            "Thomas": 0.85,
+            "Alito": 0.9,
+            "Sotomayor": 0.12,
+            "Kagan": 0.42,
+            "Gorsuch": 0.55,
+            "Kavanaugh": 0.93,
+            "Barrett": 0.75,
+            "Jackson": 0.1
+          },
+          "reason": "Kavanaugh, Barrett and Roberts treated interstate air pollution as a federal enclave in which state law applies only where Congress preserves it, and Roberts called the suit an evasion of the emissions precedents, so a conservative majority likely reverses, though jurisdiction and Gorsuch's questions add uncertainty.",
+          "predicted_at": "2026-12-20T11:06:07.266Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.85,
+          "justices": {
+            "Roberts": 0.8,
+            "Thomas": 0.88,
+            "Alito": 0.03,
+            "Sotomayor": 0.11,
+            "Kagan": 0.7,
+            "Gorsuch": 0.82,
+            "Kavanaugh": 0.97,
+            "Barrett": 0.91,
+            "Jackson": 0.08
+          },
+          "reason": "The Court will likely treat Colorado’s Rule 21 proceeding as final for purposes of federal review and apply Ouellette and AEP to hold that the Clean Air Act precludes Boulder’s claims insofar as they use affected-state law to impose liability for the effects of worldwide emissions.",
+          "predicted_at": "2026-12-20T11:06:23.745Z"
+        }
+      }
+    },
+    {
+      "docket": "25-183",
+      "case": "Crowther v. Board of Regents of the University System of Georgia",
+      "argued": "2026-11-30",
+      "petitioner": "Thomas Crowther",
+      "respondent": "Board of Regents of the University System of Georgia",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.5,
+          "justices": {
+            "Roberts": 0.3,
+            "Thomas": 0.1,
+            "Alito": 0.15,
+            "Sotomayor": 0.95,
+            "Kagan": 0.93,
+            "Gorsuch": 0.12,
+            "Kavanaugh": 0.65,
+            "Barrett": 0.48,
+            "Jackson": 0.96
+          },
+          "reason": "The liberal justices and a seemingly sympathetic Kavanaugh read Cannon, Bell, Jackson and the 1986 ratification as covering employee claims, while the conservatives pressed Title VII's scheme and Spending Clause notice, leaving Barrett and Roberts as the likely swing votes.",
+          "predicted_at": "2026-12-20T11:06:13.103Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.66,
+          "justices": {
+            "Roberts": 0.3,
+            "Thomas": 0.08,
+            "Alito": 0.37,
+            "Sotomayor": 0.98,
+            "Kagan": 0.97,
+            "Gorsuch": 0.1,
+            "Kavanaugh": 0.9,
+            "Barrett": 0.46,
+            "Jackson": 0.98
+          },
+          "reason": "Cannon recognized a private right of action under Title IX, Bell held that Title IX covers employment discrimination, and Jackson suggests that the existing remedy reaches intentional sex discrimination against employees.",
+          "predicted_at": "2026-12-20T11:06:25.172Z"
+        }
+      }
+    },
+    {
+      "docket": "25-238",
+      "case": "Viramontes v. Cook County, Illinois",
+      "argued": "2026-12-02",
+      "petitioner": "Cutberto Viramontes",
+      "respondent": "Cook County, Illinois",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.82,
+          "justices": {
+            "Roberts": 0.68,
+            "Thomas": 0.98,
+            "Alito": 0.96,
+            "Sotomayor": 0.04,
+            "Kagan": 0.07,
+            "Gorsuch": 0.93,
+            "Kavanaugh": 0.9,
+            "Barrett": 0.8,
+            "Jackson": 0.03
+          },
+          "reason": "The conservative majority appeared receptive to the view that Heller's protection of semiautomatic handguns and the lack of historical support for outright possession bans extend to AR-15s, while Barrett and Kagan's questions suggested any ruling might be confined to striking down complete bans rather than lesser regulations.",
+          "predicted_at": "2026-12-20T11:06:12.344Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.98,
+          "justices": {
+            "Roberts": 0.74,
+            "Thomas": 0.99,
+            "Alito": 0.98,
+            "Sotomayor": 0.04,
+            "Kagan": 0.18,
+            "Gorsuch": 0.98,
+            "Kavanaugh": 0.99,
+            "Barrett": 0.9,
+            "Jackson": 0.02
+          },
+          "reason": "A majority appears likely to conclude under Heller and Bruen that widespread lawful ownership supports Second Amendment protection for AR-15-style rifles and that Cook County's historical analogues cannot justify a categorical ban on keeping them at home.",
+          "predicted_at": "2026-12-20T11:06:23.831Z"
+        }
+      }
+    },
+    {
+      "docket": "25-246",
+      "case": "Jouppi v. Alaska",
+      "argued": "2026-12-01",
+      "petitioner": "Kenneth J. Jouppi",
+      "respondent": "Alaska",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.76,
+          "justices": {
+            "Roberts": 0.72,
+            "Thomas": 0.82,
+            "Alito": 0.35,
+            "Sotomayor": 0.95,
+            "Kagan": 0.6,
+            "Gorsuch": 0.95,
+            "Kavanaugh": 0.65,
+            "Barrett": 0.78,
+            "Jackson": 0.22
+          },
+          "reason": "Several justices viewed Bajakajian as requiring an individualized look at the defendant's actual conduct and objected to Alaska's late shift to an instrumentality argument, so the likely outcome is vacatur and remand for fact-finding, with Jackson and possibly Alito dissenting.",
+          "predicted_at": "2026-12-20T11:06:13.065Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.94,
+          "justices": {
+            "Roberts": 0.82,
+            "Thomas": 0.95,
+            "Alito": 0.34,
+            "Sotomayor": 0.99,
+            "Kagan": 0.77,
+            "Gorsuch": 0.99,
+            "Kavanaugh": 0.86,
+            "Barrett": 0.95,
+            "Jackson": 0.24
+          },
+          "reason": "The argument suggests a majority will apply Bajakajian to vacate and remand for a proportionality assessment that accounts for Jouppi’s actual conduct and culpability.",
+          "predicted_at": "2026-12-20T11:06:31.369Z"
+        }
+      }
+    },
+    {
+      "docket": "25-352",
+      "case": "Younge v. Fulton Judicial Circuit District Attorney's Office, Georgia",
+      "argued": "2026-11-02",
+      "petitioner": "Jasmine Younge",
+      "respondent": "Fulton Judicial Circuit District Attorney's Office, Georgia ",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.76,
+          "justices": {
+            "Roberts": 0.65,
+            "Thomas": 0.3,
+            "Alito": 0.25,
+            "Sotomayor": 0.88,
+            "Kagan": 0.88,
+            "Gorsuch": 0.78,
+            "Kavanaugh": 0.6,
+            "Barrett": 0.75,
+            "Jackson": 0.9
+          },
+          "reason": "Most justices, including Kagan, Barrett, and Gorsuch, signaled that an unpleaded affirmative defense must satisfy the Rule 15 (and, where applicable, Rule 16) amendment standards rather than a bare no-prejudice test, which points to vacatur and remand.",
+          "predicted_at": "2026-12-20T11:06:14.419Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.98,
+          "justices": {
+            "Roberts": 0.86,
+            "Thomas": 0.62,
+            "Alito": 0.55,
+            "Sotomayor": 0.96,
+            "Kagan": 0.98,
+            "Gorsuch": 0.96,
+            "Kavanaugh": 0.92,
+            "Barrett": 0.97,
+            "Jackson": 0.98
+          },
+          "reason": "A likely majority favored allowing courts to treat the summary judgment motion as a request to amend the answer under Rule 15 and to require good cause under Rule 16 if the scheduling deadline applies, making a remand likely.",
+          "predicted_at": "2026-12-20T11:06:34.272Z"
+        }
+      }
+    },
+    {
+      "docket": "25-417",
+      "case": "Nielsen v. Watanabe",
+      "argued": "2026-11-09",
+      "petitioner": "Francis Nielsen",
+      "respondent": "Kekai Watanabe ",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.85,
+          "justices": {
+            "Roberts": 0.85,
+            "Thomas": 0.97,
+            "Alito": 0.95,
+            "Sotomayor": 0.05,
+            "Kagan": 0.35,
+            "Gorsuch": 0.92,
+            "Kavanaugh": 0.7,
+            "Barrett": 0.85,
+            "Jackson": 0.04
+          },
+          "reason": "Given the Court's steady narrowing of Bivens (Egbert, Goldey) and Kagan's and Alito's openness at argument to treating a non-fatal medical-care claim as a new context, the Court will likely reverse, probably on narrow new-context grounds rather than by formally overruling Carlson.",
+          "predicted_at": "2026-12-20T11:06:18.909Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.96,
+          "justices": {
+            "Roberts": 0.94,
+            "Thomas": 0.99,
+            "Alito": 0.99,
+            "Sotomayor": 0.03,
+            "Kagan": 0.68,
+            "Gorsuch": 0.95,
+            "Kavanaugh": 0.66,
+            "Barrett": 0.84,
+            "Jackson": 0.03
+          },
+          "reason": "A majority appears likely to treat Nielsen’s alleged refusal to send Watanabe to the hospital as meaningfully different from the knowing interference with care during the fatal emergency in Carlson and to decline to extend the Bivens remedy.",
+          "predicted_at": "2026-12-20T11:06:39.328Z"
+        }
+      }
+    },
+    {
+      "docket": "25-498",
+      "case": "Anderson v. Intel Corporation Investment Policy Committee",
+      "argued": "2026-10-06",
+      "petitioner": "Winston R. Anderson",
+      "respondent": "Intel Corporation Investment Policy Committee",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.1,
+          "justices": {
+            "Roberts": 0.08,
+            "Thomas": 0.05,
+            "Alito": 0.05,
+            "Sotomayor": 0.15,
+            "Kagan": 0.1,
+            "Gorsuch": 0.05,
+            "Kavanaugh": 0.06,
+            "Barrett": 0.1,
+            "Jackson": 0.18
+          },
+          "reason": "Nearly every justice, including Kagan, Sotomayor and Jackson, accepted that underperformance allegations need an apples-to-apples comparator, viewed the Ninth Circuit's decision as reasonable, and saw petitioner as shifting ground away from the question presented, pointing to affirmance.",
+          "predicted_at": "2026-12-20T11:06:19.613Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "respondent",
+          "p_petitioner": 0.06,
+          "justices": {
+            "Roberts": 0.07,
+            "Thomas": 0.06,
+            "Alito": 0.09,
+            "Sotomayor": 0.08,
+            "Kagan": 0.11,
+            "Gorsuch": 0.04,
+            "Kavanaugh": 0.06,
+            "Barrett": 0.09,
+            "Jackson": 0.16
+          },
+          "reason": "The justices appeared to favor requiring a contextually meaningful benchmark when a plaintiff relies on underperformance to infer imprudence, and several doubted that Anderson’s proposed benchmarks accounted for Intel’s downside-protection objective.",
+          "predicted_at": "2026-12-20T11:06:36.431Z"
+        }
+      }
+    },
+    {
+      "docket": "25-579",
+      "case": "Department of the Air Force v. Prutehi Guahan",
+      "argued": "2026-10-07",
+      "petitioner": "Department of the Air Force",
+      "respondent": "Prutehi Guahan",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.76,
+          "justices": {
+            "Roberts": 0.75,
+            "Thomas": 0.9,
+            "Alito": 0.9,
+            "Sotomayor": 0.25,
+            "Kagan": 0.45,
+            "Gorsuch": 0.6,
+            "Kavanaugh": 0.85,
+            "Barrett": 0.75,
+            "Jackson": 0.45
+          },
+          "reason": "Several justices, including Jackson, seemed doubtful that a permit application subject to another regulator's revision is final agency action, and the conservative majority appeared inclined to reverse, though possibly without resolving NEPA displacement.",
+          "predicted_at": "2026-12-20T11:06:21.547Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.98,
+          "justices": {
+            "Roberts": 0.82,
+            "Thomas": 0.98,
+            "Alito": 0.96,
+            "Sotomayor": 0.58,
+            "Kagan": 0.73,
+            "Gorsuch": 0.88,
+            "Kavanaugh": 0.95,
+            "Barrett": 0.95,
+            "Jackson": 0.93
+          },
+          "reason": "The Court will likely reverse on APA finality grounds because Guam EPA retains authority to revise or deny the proposed renewal and the existing permit continues by operation of law, leaving the broader question of NEPA’s interaction with RCRA unresolved.",
+          "predicted_at": "2026-12-20T11:06:47.357Z"
+        }
+      }
+    },
+    {
+      "docket": "25-581",
+      "case": "St. Mary Catholic Parish v. Roy",
+      "argued": "2026-11-03",
+      "petitioner": "St. Mary Catholic Parish, Littleton, Colorado",
+      "respondent": "Lisa Roy, in Her Official Capacity as Executive Director of the Colorado Department of Early Childhood",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.85,
+          "justices": {
+            "Roberts": 0.82,
+            "Thomas": 0.97,
+            "Alito": 0.98,
+            "Sotomayor": 0.04,
+            "Kagan": 0.1,
+            "Gorsuch": 0.97,
+            "Kavanaugh": 0.93,
+            "Barrett": 0.85,
+            "Jackson": 0.03
+          },
+          "reason": "The conservative justices, including Roberts with his Carson/Sherbert framing and Barrett with her skepticism of Colorado's stated surprise, signaled that conditioning a public benefit on giving up religious exercise triggers strict scrutiny, which Colorado likely fails.",
+          "predicted_at": "2026-12-20T11:06:24.440Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.97,
+          "justices": {
+            "Roberts": 0.94,
+            "Thomas": 0.98,
+            "Alito": 0.99,
+            "Sotomayor": 0.02,
+            "Kagan": 0.07,
+            "Gorsuch": 0.99,
+            "Kavanaugh": 0.98,
+            "Barrett": 0.93,
+            "Jackson": 0.01
+          },
+          "reason": "Roberts and several other justices signaled that conditioning preschool funding on giving up a religious practice can trigger strict scrutiny and questioned whether Colorado had justified denying this particular exemption.",
+          "predicted_at": "2026-12-20T11:06:46.482Z"
+        }
+      }
+    },
+    {
+      "docket": "25-735",
+      "case": "Johnson v. United States Congress",
+      "argued": "2026-10-05",
+      "petitioner": "Floyd D. Johnson",
+      "respondent": "United States Congress",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.45,
+          "justices": {
+            "Roberts": 0.35,
+            "Thomas": 0.3,
+            "Alito": 0.2,
+            "Sotomayor": 0.85,
+            "Kagan": 0.45,
+            "Gorsuch": 0.85,
+            "Kavanaugh": 0.5,
+            "Barrett": 0.35,
+            "Jackson": 0.85
+          },
+          "reason": "Gorsuch, Sotomayor and Jackson favored keeping Robison and the longstanding practice, while Kagan found the government's textual reading stronger but doubted Congress overruled Robison so subtly, so the outcome likely turns on Kagan, Kavanaugh and Barrett.",
+          "predicted_at": "2026-12-20T11:06:28.902Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.88,
+          "justices": {
+            "Roberts": 0.59,
+            "Thomas": 0.51,
+            "Alito": 0.71,
+            "Sotomayor": 0.97,
+            "Kagan": 0.39,
+            "Gorsuch": 0.97,
+            "Kavanaugh": 0.79,
+            "Barrett": 0.65,
+            "Jackson": 0.97
+          },
+          "reason": "A majority appears likely to conclude that the Veterans’ Judicial Review Act preserved the district court jurisdiction recognized in Johnson v. Robison for direct constitutional challenges to veterans’ benefits statutes.",
+          "predicted_at": "2026-12-20T11:07:02.343Z"
+        }
+      }
+    },
+    {
+      "docket": "25-840",
+      "case": "International Partners for Ethical Care, Inc. v. Ferguson",
+      "argued": "2026-12-07",
+      "petitioner": "International Partners for Ethical Care, Inc.",
+      "respondent": "Bob Ferguson",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.82,
+          "justices": {
+            "Roberts": 0.82,
+            "Thomas": 0.9,
+            "Alito": 0.95,
+            "Sotomayor": 0.15,
+            "Kagan": 0.45,
+            "Gorsuch": 0.88,
+            "Kavanaugh": 0.88,
+            "Barrett": 0.78,
+            "Jackson": 0.08
+          },
+          "reason": "At argument, a conservative majority (Roberts, Gorsuch, Kavanaugh, Alito, Barrett) signaled that at least Family 2 plausibly alleges a substantial risk of injury and that the Ninth Circuit applied too strict a 'certainly impending' test, making vacatur or reversal likely, with Kagan possibly joining a remand.",
+          "predicted_at": "2026-12-20T11:06:31.026Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.97,
+          "justices": {
+            "Roberts": 0.95,
+            "Thomas": 0.9,
+            "Alito": 0.99,
+            "Sotomayor": 0.23,
+            "Kagan": 0.88,
+            "Gorsuch": 0.98,
+            "Kavanaugh": 0.99,
+            "Barrett": 0.93,
+            "Jackson": 0.1
+          },
+          "reason": "A majority appeared receptive to vacating and remanding so the Ninth Circuit can assess whether Family 2’s specific allegations establish a substantial risk of losing ordinary parental notification.",
+          "predicted_at": "2026-12-20T11:06:58.495Z"
+        }
+      }
+    },
+    {
+      "docket": "25-842",
+      "case": "Wassily v. Blanche",
+      "argued": "2026-11-30",
+      "petitioner": "Tamer S. Wassily",
+      "respondent": "Todd Blanche",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.2,
+          "justices": {
+            "Roberts": 0.2,
+            "Thomas": 0.08,
+            "Alito": 0.07,
+            "Sotomayor": 0.85,
+            "Kagan": 0.3,
+            "Gorsuch": 0.3,
+            "Kavanaugh": 0.35,
+            "Barrett": 0.25,
+            "Jackson": 0.3
+          },
+          "reason": "Most justices, including Thomas, Alito, Kagan and Jackson, seemed to read 'alien granted asylum' as requiring current asylum status, and the government's sequencing workaround appeared to satisfy Barrett and Gorsuch, so the Court will likely affirm.",
+          "predicted_at": "2026-12-20T11:06:31.753Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "respondent",
+          "p_petitioner": 0.24,
+          "justices": {
+            "Roberts": 0.38,
+            "Thomas": 0.13,
+            "Alito": 0.05,
+            "Sotomayor": 0.96,
+            "Kagan": 0.31,
+            "Gorsuch": 0.46,
+            "Kavanaugh": 0.88,
+            "Barrett": 0.39,
+            "Jackson": 0.17
+          },
+          "reason": "A majority appeared likely to read § 1159(b) in the context of the broader asylum scheme as requiring current asylum status for adjustment to permanent residence.",
+          "predicted_at": "2026-12-20T11:07:03.732Z"
+        }
+      }
+    },
+    {
+      "docket": "25-965",
+      "case": "Grand v. City of University Heights, Ohio",
+      "argued": "2026-12-09",
+      "petitioner": "Daniel Grand",
+      "respondent": "City of University Heights, Ohio",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.68,
+          "justices": {
+            "Roberts": 0.62,
+            "Thomas": 0.62,
+            "Alito": 0.63,
+            "Sotomayor": 0.65,
+            "Kagan": 0.6,
+            "Gorsuch": 0.9,
+            "Kavanaugh": 0.68,
+            "Barrett": 0.7,
+            "Jackson": 0.38
+          },
+          "reason": "The City and the SG broadly accept an Article III-based rule under which an independent chilling injury is ripe without a final zoning decision, so the Court will likely vacate and remand, though mootness and forfeiture concerns create some risk of a DIG or a split vote.",
+          "predicted_at": "2026-12-20T11:06:32.379Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.94,
+          "justices": {
+            "Roberts": 0.88,
+            "Thomas": 0.93,
+            "Alito": 0.94,
+            "Sotomayor": 0.92,
+            "Kagan": 0.91,
+            "Gorsuch": 0.99,
+            "Kavanaugh": 0.92,
+            "Barrett": 0.97,
+            "Jackson": 0.55
+          },
+          "reason": "The Court will likely vacate and remand because a credible enforcement threat that caused Grand to cancel prayer gatherings can establish a completed Article III injury without a final zoning decision.",
+          "predicted_at": "2026-12-20T11:07:04.733Z"
+        }
+      }
+    },
+    {
+      "docket": "25-966",
+      "case": "Department of Labor v. Sun Valley Orchards, LLC ",
+      "argued": "2026-11-10",
+      "petitioner": "Department of Labor,",
+      "respondent": "Sun Valley Orchards, LLC",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.45,
+          "justices": {
+            "Roberts": 0.45,
+            "Thomas": 0.3,
+            "Alito": 0.55,
+            "Sotomayor": 0.95,
+            "Kagan": 0.95,
+            "Gorsuch": 0.12,
+            "Kavanaugh": 0.35,
+            "Barrett": 0.35,
+            "Jackson": 0.97
+          },
+          "reason": "The liberal justices strongly backed the immigration public-rights framing and Alito mocked the respondent's 'hodgepodge' test, but Gorsuch, Kavanaugh (citing Tull and Jarkesy) and Barrett (on Oceanic Steam) showed skepticism of in-house civil penalties, leaving the outcome close.",
+          "predicted_at": "2026-12-20T11:06:38.764Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "respondent",
+          "p_petitioner": 0.43,
+          "justices": {
+            "Roberts": 0.32,
+            "Thomas": 0.16,
+            "Alito": 0.52,
+            "Sotomayor": 0.96,
+            "Kagan": 0.98,
+            "Gorsuch": 0.07,
+            "Kavanaugh": 0.3,
+            "Barrett": 0.29,
+            "Jackson": 0.98
+          },
+          "reason": "A narrow majority is likely to conclude that imposing penalties and back wages for workplace violations after admission falls outside the historical immigration public-rights exception.",
+          "predicted_at": "2026-12-20T11:07:16.385Z"
+        }
+      }
+    },
+    {
+      "docket": "25-1003",
+      "case": "Guerrero v. Johnson",
+      "argued": "2026-11-04",
+      "petitioner": "Eric Guerrero",
+      "respondent": "Dexter Johnson",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.82,
+          "justices": {
+            "Roberts": 0.88,
+            "Thomas": 0.95,
+            "Alito": 0.95,
+            "Sotomayor": 0.2,
+            "Kagan": 0.35,
+            "Gorsuch": 0.85,
+            "Kavanaugh": 0.88,
+            "Barrett": 0.88,
+            "Jackson": 0.12
+          },
+          "reason": "The text and structure of AEDPA, together with Respondent's strained reading of 'new rule' (which Barrett and Thomas pressed), point toward reversal, with likely dissents from Jackson and Sotomayor and possibly Kagan.",
+          "predicted_at": "2026-12-20T11:06:04.445Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.99,
+          "justices": {
+            "Roberts": 0.97,
+            "Thomas": 0.99,
+            "Alito": 0.99,
+            "Sotomayor": 0.1,
+            "Kagan": 0.57,
+            "Gorsuch": 0.96,
+            "Kavanaugh": 0.98,
+            "Barrett": 0.98,
+            "Jackson": 0.05
+          },
+          "reason": "The Court will likely reverse because Atkins was available when Johnson filed his first federal habeas petition, and the DSM-5’s later diagnostic revisions did not create a new, retroactive rule of constitutional law.",
+          "predicted_at": "2026-12-20T11:06:10.185Z"
+        }
+      }
+    },
+    {
+      "docket": "25-1017",
+      "case": "Republican National Committee v. Mi Familia Vota",
+      "argued": "2026-12-08",
+      "petitioner": "Republican National Committee",
+      "respondent": "Mi Familia Vota",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.8,
+          "justices": {
+            "Roberts": 0.85,
+            "Thomas": 0.95,
+            "Alito": 0.95,
+            "Sotomayor": 0.05,
+            "Kagan": 0.12,
+            "Gorsuch": 0.92,
+            "Kavanaugh": 0.75,
+            "Barrett": 0.72,
+            "Jackson": 0.04
+          },
+          "reason": "The conservative majority, especially Roberts, Gorsuch, Alito and Barrett, seemed receptive to reading 'ineligible voter' as excluding noncitizens, to reading 'necessary' and 'equivalent' broadly, and to the point that non-parties have no duty to seek consent-decree modification, so at least a partial reversal looks likely.",
+          "predicted_at": "2026-12-20T11:06:05.316Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.97,
+          "justices": {
+            "Roberts": 0.96,
+            "Thomas": 0.99,
+            "Alito": 0.98,
+            "Sotomayor": 0.07,
+            "Kagan": 0.27,
+            "Gorsuch": 0.99,
+            "Kavanaugh": 0.86,
+            "Barrett": 0.81,
+            "Jackson": 0.16
+          },
+          "reason": "The argument suggests a majority will set aside the injunction against documentary proof on Arizona’s own registration form and interpret the NVRA’s 90-day restriction to exclude removals of noncitizens who were ineligible when they registered.",
+          "predicted_at": "2026-12-20T11:06:13.501Z"
+        }
+      }
+    },
+    {
+      "docket": "25-5343",
+      "case": "Beaird v. United States",
+      "argued": "2026-10-13",
+      "petitioner": "Kendrick Jarrell Beaird",
+      "respondent": "United States of America",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "respondent",
+          "p_petitioner": 0.25,
+          "justices": {
+            "Roberts": 0.25,
+            "Thomas": 0.7,
+            "Alito": 0.15,
+            "Sotomayor": 0.12,
+            "Kagan": 0.25,
+            "Gorsuch": 0.9,
+            "Kavanaugh": 0.15,
+            "Barrett": 0.35,
+            "Jackson": 0.08
+          },
+          "reason": "Most justices stressed stability, Booker's advisory regime, the risk of mass resentencing, and Stinson's existing limits, which points to keeping commentary deference; only Gorsuch, and probably Thomas, looked ready to overrule it.",
+          "predicted_at": "2026-12-20T11:06:24.316Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "respondent",
+          "p_petitioner": 0.27,
+          "justices": {
+            "Roberts": 0.45,
+            "Thomas": 0.76,
+            "Alito": 0.14,
+            "Sotomayor": 0.1,
+            "Kagan": 0.46,
+            "Gorsuch": 0.97,
+            "Kavanaugh": 0.16,
+            "Barrett": 0.53,
+            "Jackson": 0.08
+          },
+          "reason": "Affirmance appears more likely because several justices emphasized sentencing uniformity and questioned whether applying Kisor would improve on Stinson, while Gorsuch was the clearest vote for vacatur.",
+          "predicted_at": "2026-12-20T11:06:45.465Z"
+        }
+      }
+    },
+    {
+      "docket": "25-5930",
+      "case": "Maxwell v. Dinis",
+      "argued": "2026-11-02",
+      "petitioner": "William Maxwell",
+      "respondent": "Sandra Dinis, Acting Warden",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.8,
+          "justices": {
+            "Roberts": 0.78,
+            "Thomas": 0.45,
+            "Alito": 0.4,
+            "Sotomayor": 0.95,
+            "Kagan": 0.92,
+            "Gorsuch": 0.68,
+            "Kavanaugh": 0.82,
+            "Barrett": 0.82,
+            "Jackson": 0.96
+          },
+          "reason": "Both parties agree the Fifth Circuit's complete-release rule is wrong and Preiser's prison-to-parole holding maps closely onto prerelease custody, so a narrow vacatur looks likely; the main risks are a DIG over mootness or the 3621(b) review bar, which Alito favored, and skepticism from Thomas and Gorsuch.",
+          "predicted_at": "2026-12-20T11:06:25.497Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.87,
+          "justices": {
+            "Roberts": 0.77,
+            "Thomas": 0.34,
+            "Alito": 0.26,
+            "Sotomayor": 0.93,
+            "Kagan": 0.92,
+            "Gorsuch": 0.7,
+            "Kavanaugh": 0.92,
+            "Barrett": 0.89,
+            "Jackson": 0.94
+          },
+          "reason": "A majority appeared likely to apply Preiser to Maxwell’s claim for earlier transfer from prison to community-based prerelease custody and remand for consideration of exhaustion and the statutory review bar.",
+          "predicted_at": "2026-12-20T11:06:53.145Z"
+        }
+      }
+    },
+    {
+      "docket": "26-426",
+      "case": "Department of Homeland Security v. D. V. D.",
+      "argued": "2026-12-09",
+      "petitioner": "Department of Homeland Security",
+      "respondent": "D. V. D.",
+      "models": {
+        "claude-opus-5-5": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.77,
+          "justices": {
+            "Roberts": 0.8,
+            "Thomas": 0.93,
+            "Alito": 0.95,
+            "Sotomayor": 0.05,
+            "Kagan": 0.12,
+            "Gorsuch": 0.68,
+            "Kavanaugh": 0.72,
+            "Barrett": 0.68,
+            "Jackson": 0.04
+          },
+          "reason": "The conservative majority, which already stayed this injunction, seems likely to vacate on narrower grounds such as the 1252(f)(1) limit on class-wide relief or the Munaf-based deference to diplomatic assurances, even though Gorsuch, Kavanaugh and Barrett doubted 1252(g) and the 24-hour notice.",
+          "predicted_at": "2026-12-20T11:06:39.069Z"
+        },
+        "gpt-6.2-sol": {
+          "prediction": "petitioner",
+          "p_petitioner": 0.9,
+          "justices": {
+            "Roberts": 0.87,
+            "Thomas": 0.97,
+            "Alito": 0.98,
+            "Sotomayor": 0.02,
+            "Kagan": 0.06,
+            "Gorsuch": 0.82,
+            "Kavanaugh": 0.81,
+            "Barrett": 0.85,
+            "Jackson": 0.02
+          },
+          "reason": "The justices’ questions suggest a majority is likely to vacate at least part of the judgment under § 1252’s jurisdictional or remedial limits, leaving the precise notice requirements unresolved.",
+          "predicted_at": "2026-12-20T11:07:20.121Z"
+        }
+      }
+    }
+  ]
+}

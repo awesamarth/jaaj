@@ -8,3 +8,4 @@ data/cases/
 data/samples/
 clips/
 *.log
+dist/

@@ -13,7 +13,7 @@ export function Live(props: { live: LiveCase[] }) {
   const [all, setAll] = useState(false);
   const [ledger, setLedger] = useState<{ file: string; sha256: string; sealedAt?: string; count?: number }[]>([]);
   useEffect(() => {
-    fetch("/ledger/", { cache: "no-store" })
+    fetch("/ledger/index.json", { cache: "no-store" })
       .then((r) => (r.ok ? r.json() : []))
       .then((x) => Array.isArray(x) && setLedger(x))
       .catch(() => {});
