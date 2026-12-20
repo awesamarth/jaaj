@@ -41,3 +41,17 @@ Headline belief **p = mean(Noul, mean(fwd, rev))**, fixed before looking at any 
 Memory probe: same questions with only case name + docket + term (no facts, no transcript).
 
 Jev bills the shared state once, so the 12 questions cost almost nothing extra: a full case ≈ 150–200k tokens ≈ $0.004.
+
+## Deploy
+
+Live at https://jaaj.awesamarth.dev (Cloudflare Worker `jaaj`, assets only, custom domain set in `cloudflare.config.ts`).
+
+```sh
+bun src/export.ts        # if data changed
+bun site/build.ts        # -> dist/ (app + data + ledger, ledger hashes re-checked)
+bunx cf deploy dist
+```
+
+## Claude / GPT head-to-head
+
+`bun src/llm.ts <claude|gpt> <live|memo>` runs Claude Opus 5.5 (`claude -p`) and GPT-6.2 (`codex exec`) with no tools or internet on the same transcripts Jev read. `src/ledger-llm.ts` sealed their calls on the 20 open cases in `ledger/ot2026-claude-gpt-2026-12-20.json` (SHA-256 `b650052193f3bcac70628bf1199a6a25f588ca7e79ed8459f524aec433dc599a`). The Jev ledger is untouched.

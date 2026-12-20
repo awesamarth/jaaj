@@ -9,3 +9,4 @@ data/samples/
 clips/
 *.log
 dist/
+.cloudflare/
