@@ -10,3 +10,5 @@ clips/
 *.log
 dist/
 .cloudflare/
+.wrangler/
+.DS_Store
