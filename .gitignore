@@ -1,0 +1,10 @@
+.env
+node_modules/
+data/raw/
+data/runs/
+data/site/
+data/site-mock/
+data/cases/
+data/samples/
+clips/
+*.log
