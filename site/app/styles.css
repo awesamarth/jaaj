@@ -3276,3 +3276,48 @@ code {
 .clipmode .justice__p .hide-sm {
   display: none;
 }
+
+/* ─────────── head-to-head (Claude / GPT) ─────────── */
+.sure td.l--wide {
+  width: 116px;
+  white-space: nowrap;
+}
+.sure__bar--pink i {
+  background: var(--pink);
+}
+.ledger__who {
+  color: var(--ink);
+}
+.receipt__rivals {
+  margin-top: 8px;
+  display: grid;
+  gap: 3px;
+}
+.receipt__rivals > div {
+  display: grid;
+  grid-template-columns: 112px 1fr auto;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 15px;
+}
+.receipt__rivals .k {
+  white-space: nowrap;
+}
+.receipt__rwho {
+  font-family: var(--serif);
+  color: var(--ink-2);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.receipt__rp {
+  font-family: var(--sans);
+  font-weight: 600;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-2);
+}
+.receipt__rivals > .is-split .receipt__rwho {
+  color: var(--pink);
+  font-style: italic;
+}

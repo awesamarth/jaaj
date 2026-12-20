@@ -101,9 +101,10 @@ if (args.replayAt) {
   for (const sec of at) {
     if (sec === "none") {}
     else if (sec === "top") await evalJs("window.scrollTo(0,0)");
+    else if (sec.startsWith(".")) await evalJs(`(()=>{const e=document.querySelector(${JSON.stringify(sec)}); if(e){ e.scrollIntoView({block:"start"}); window.scrollBy(0, -70);} })()`);
     else await evalJs(`(()=>{const e=document.getElementById(${JSON.stringify(sec)}); if(e){ e.scrollIntoView({block:"start"}); window.scrollBy(0, 40);} })()`);
     await sleep(Number(args.dwell ?? 1800));
-    await snap(sec);
+    await snap(sec.replace(/[^a-z0-9_-]/gi, ""));
   }
 }
 if (logs.length) console.log("CONSOLE:\n" + [...new Set(logs)].join("\n"));

@@ -191,6 +191,31 @@ export function Memo(props: { summary: CountrySummary }) {
               )}
             </div>
             {verdict && <p className="memo__verdict">{verdict}</p>}
+            {s.rivalsMemo && s.rivalsMemo.length > 1 && (
+              <div className="sure">
+                <div className="sure__head">Other AIs, name only</div>
+                <p className="sure__dek">
+                  We asked {s.rivalsMemo.slice(1).map((r) => r.label).join(" and ")} the same name-only question about the same {s.rivalsMemo[0]!.n} cases.
+                  They already knew most of the answers, so they can't be fairly tested on these cases. The open calls further down are the fair test.
+                </p>
+                <table>
+                  <tbody>
+                    {s.rivalsMemo.map((r) => (
+                      <tr key={r.model}>
+                        <td className="l l--wide">{r.label}</td>
+                        <td className="sure__barcol">
+                          <span className={`sure__bar ${r.label === "Jev" ? "sure__bar--pink" : ""}`}>
+                            <i style={{ width: seen ? `${r.accuracy * 100}%` : 0 }} />
+                          </span>
+                        </td>
+                        <td>{pct(r.accuracy)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="caption">Share called right from the case name alone. A coin flip gets about 50%.</p>
+              </div>
+            )}
             {myears.length > 0 && (
               <div className="sure">
                 <div className="sure__head">Sure of the answer from the name alone</div>

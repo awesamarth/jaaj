@@ -20,6 +20,9 @@ export function Live(props: { live: LiveCase[] }) {
   }, []);
   const LIMIT = 6;
   const shown = all ? live : live.slice(0, LIMIT);
+  const jevLedger = ledger.find((l) => l.file.startsWith("ot2026-sealed"));
+  const rivalNames = live[0]?.rivals?.map((r) => r.label) ?? [];
+  const agreeAll = live.filter((c) => (c.rivals ?? []).every((r) => (r.p >= 0.5) === (c.pFinal >= 0.5))).length;
   const earliest = live.reduce<string | null>((m, c) => (!m || c.predictedAt < m ? c.predictedAt : m), null);
   return (
     <section className="section live" id="record">
@@ -27,14 +30,23 @@ export function Live(props: { live: LiveCase[] }) {
         <SectionHead
           folio={FOLIO.record!}
           kicker="Open Calls"
-          title={`Jev's calls on ${live.length} cases the Court hasn't decided`}
-          dek={`The Court heard these cases this term and hasn't ruled on them. Jev's calls were saved${earliest ? ` on ${fmtDate(earliest, { month: "long", day: "numeric", year: "numeric" })}` : ""}, and we published the file's SHA-256 fingerprint. Changing a single character in the file would change the fingerprint. Rulings come out by the end of June.`}
+          title={
+            rivalNames.length
+              ? `Jev, Claude and GPT on ${live.length} cases the Court hasn't decided`
+              : `Jev's calls on ${live.length} cases the Court hasn't decided`
+          }
+          dek={`The Court heard these cases this term and hasn't ruled on them. Jev's calls were saved${earliest ? ` on ${fmtDate(earliest, { month: "long", day: "numeric", year: "numeric" })}` : ""}, and we published the file's SHA-256 fingerprint. Changing a single character in the file would change the fingerprint.${
+            rivalNames.length
+              ? ` The next day we gave ${rivalNames.join(" and ")} the same transcripts, with no internet, and saved their calls in a second file. All three agree on ${agreeAll} of the ${live.length} cases.`
+              : ""
+          } Rulings come out by the end of June.`}
         />
         {ledger.length > 0 && (
           <div className="ledger">
-            {ledger.map((l) => (
+            {[...ledger].sort((a, b) => Number(b.file.startsWith("ot2026-sealed")) - Number(a.file.startsWith("ot2026-sealed"))).map((l) => (
               <div className="ledger__row" key={l.file}>
                 <div className="ledger__k">
+                  <span className="ledger__who">{l.file.startsWith("ot2026-sealed") ? "Jev's calls" : `${rivalNames.join(" and ") || "Other models"}`}</span>
                   <span>Saved {l.sealedAt ? `${fmtDate(l.sealedAt)}, ${fmtTime(l.sealedAt)}` : ""}</span>
                   {l.count ? <span>{l.count} predictions</span> : null}
                 </div>
@@ -57,7 +69,7 @@ export function Live(props: { live: LiveCase[] }) {
         {live.length > 0 && (
           <div className="receipts">
             {shown.map((c, i) => (
-              <Receipt key={c.id} c={c} i={i} ledgerHash={ledger[0]?.sha256} />
+              <Receipt key={c.id} c={c} i={i} ledgerHash={jevLedger?.sha256} />
             ))}
           </div>
         )}
@@ -112,6 +124,21 @@ function Receipt(props: { c: LiveCase; i: number; ledgerHash?: string }) {
           <span>%</span>
         </div>
       </div>
+      {(c.rivals?.length ?? 0) > 0 && (
+        <div className="receipt__rivals">
+          {c.rivals!.map((r) => {
+            const side = r.p >= 0.5 ? "petitioner" : "respondent";
+            const name = side === "petitioner" ? shortParty(pet ?? "Petitioner") : shortParty(resp ?? "Respondent");
+            return (
+              <div key={r.model} className={side === c.predicted ? "" : "is-split"}>
+                <span className="k">{r.label}</span>
+                <span className="receipt__rwho">{name}</span>
+                <span className="receipt__rp">{Math.round((side === "petitioner" ? r.p : 1 - r.p) * 100)}%</span>
+              </div>
+            );
+          })}
+        </div>
+      )}
       {c.spark.length > 1 && (
         <div className="receipt__spark">
           <Sparkline data={c.spark} w={280} h={40} />

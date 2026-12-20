@@ -349,6 +349,16 @@ function detail(c: CaseFile, r: RunFile): CaseDetail {
   };
 }
 
+// ───────── other models (Claude / GPT via CLI, src/llm.ts) ─────────
+const RIVALS = [
+  { model: "claude-opus-5-5", label: "Claude Opus 5.5" },
+  { model: "gpt-6.2-sol", label: "GPT-6.2" },
+];
+async function rivalP(model: string, mode: "live" | "memo", id: string): Promise<number | null> {
+  const r = await readJson<{ p_petitioner: number }>(p(`data/runs/llm/${model}/${mode}/${id}.json`));
+  return r ? r.p_petitioner : null;
+}
+
 // ───────── main ─────────
 const countries: CountrySummary[] = [];
 const live: LiveCase[] = [];
@@ -376,10 +386,37 @@ for (const country of ["us", "in"] as Country[]) {
         spark: r.steps.map((s) => r4(s.p)),
         justices: c.bench.map((j) => ({ id: j.id, short: j.short, p: r4(last.justices?.[j.id] ?? NaN) })),
         predictedAt: r.createdAt,
+        rivals: (
+          await Promise.all(RIVALS.map(async (m) => ({ ...m, p: await rivalP(m.model, "live", c.id) })))
+        ).filter((x): x is { model: string; label: string; p: number } => x.p !== null),
       });
     }
   }
   const s = countrySummary(country, rows);
+  if (s?.clean) {
+    // name-only probe on the same clean cases: Jev vs other models
+    const sub = rows.filter(({ c }) => c.truth && s.clean!.terms.includes(c.term));
+    const score = async (get: (id: string, r: RunFile) => Promise<number | null>) => {
+      let n = 0, ok = 0, sure = 0;
+      for (const { c, r } of sub) {
+        const q = await get(c.id, r);
+        if (q === null) continue;
+        const right = (q >= 0.5) === (c.truth!.winner === "petitioner");
+        n++;
+        if (right) ok++;
+        if (right && Math.abs(q - 0.5) > 0.25) sure++;
+      }
+      return { n, accuracy: r4(ok / (n || 1)), confident: r4(sure / (n || 1)) };
+    };
+    const out: NonNullable<CountrySummary["rivalsMemo"]> = [
+      { model: MODEL, label: "Jev", ...(await score(async (_id, r) => r.memo?.p ?? null)) },
+    ];
+    for (const m of RIVALS) {
+      const x = await score((id) => rivalP(m.model, "memo", id));
+      if (x.n) out.push({ ...m, ...x });
+    }
+    if (out.length > 1) s.rivalsMemo = out;
+  }
   if (s) countries.push(s);
   console.log(country, rows.length, "cases", s ? `acc=${s.accuracy} brier=${s.brier} n=${s.n}` : "(no decided)");
 }

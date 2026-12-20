@@ -33,6 +33,8 @@ export interface CountrySummary {
   memo?: { term: number; n: number; accuracy: number }[]; // name-only probe accuracy per term
   // name-only probe by the year the ruling came out; confident = Jev gave >75% to the side that won
   memoByYear?: { year: number; n: number; accuracy: number; confident: number }[];
+  // name-only probe on the clean set for Jev and other models; confident = >75% on the side that won
+  rivalsMemo?: { model: string; label: string; n: number; accuracy: number; confident: number }[];
   // headline on cases beyond Jev's memory (terms where the name-only probe is at/below chance)
   clean?: {
     label: string; // "OT2024–OT2025"
@@ -97,6 +99,8 @@ export interface LiveCase {
   spark: number[];
   justices?: { id: string; short: string; p: number }[];
   predictedAt: string; // ISO timestamp the prediction was made
+  // other models on the same transcript (sealed in their own ledger): p = P(petitioner)
+  rivals?: { model: string; label: string; p: number }[];
 }
 
 export interface CaseDetail extends CaseSummary {
