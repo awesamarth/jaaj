@@ -3272,3 +3272,7 @@ code {
 .clipmode .stage__meta > span:nth-child(n + 4) {
   display: none;
 }
+/* clips: under each justice show only the right/wrong mark (the dot on the seat shows the side) */
+.clipmode .justice__p .hide-sm {
+  display: none;
+}
