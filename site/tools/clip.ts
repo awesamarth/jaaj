@@ -26,6 +26,7 @@ const BASE = opt("url", "http://localhost:3000/");
 const FPS = Number(opt("fps", "30"));
 const HOLD = Number(opt("hold", "3")); // seconds held on the verdict after it has animated in
 const OUT = opt("out", join(import.meta.dir, "../../clips"));
+const THEME = opt("theme", "light") === "dark" ? "dark" : "light";
 const FORMATS = opt("formats", "square,landscape,portrait").split(",") as Layout[];
 const FFMPEG = "/opt/homebrew/bin/ffmpeg";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
@@ -133,13 +134,13 @@ async function openChrome() {
 async function record(caseId: string, layout: Layout) {
   const { w, h, tag } = SIZES[layout];
   const short = caseId.replace(/^us-\d{4}-/, "").replace(/^in-/, "in-");
-  const file = join(OUT, `${caseId}-${layout}-${tag}.mp4`);
+  const file = join(OUT, `${caseId}-${layout}${THEME === "dark" ? "-dark" : ""}-${tag}.mp4`);
   const cr = await openChrome();
   await cr.send("Runtime.enable");
   await cr.send("Page.enable");
   await cr.send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: DPR, mobile: false });
   await cr.send("Page.addScriptToEvaluateOnNewDocument", { source: VCLOCK });
-  const url = `${BASE.replace(/\/$/, "")}/#case=${encodeURIComponent(caseId)}&clip=${layout}`;
+  const url = `${BASE.replace(/\/$/, "")}/#case=${encodeURIComponent(caseId)}&clip=${layout}&theme=${THEME}`;
   await cr.send("Page.navigate", { url });
 
   // wait (in real time) for data, fonts and the chart to be on screen

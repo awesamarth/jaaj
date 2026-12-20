@@ -2,7 +2,8 @@ import { useState, type ReactNode } from "react";
 import { motion } from "motion/react";
 import { alwaysBaseline, isJevVariant, type CountrySummary } from "../lib/data";
 import { clamp, pct, useInView, useMedia, useSize } from "../lib/util";
-import { CountryToggle, SectionHead } from "./ui";
+import { CountryToggle, FOLIO, SectionHead, Segmented } from "./ui";
+import { baselineLabel, subsetLabel, termsPhrase, yearDecided } from "../lib/copy";
 
 export type CountryProps = {
   summary: CountrySummary;
@@ -23,16 +24,16 @@ export function Scoreboard(props: CountryProps) {
 
   const rows: Row[] = useClean
     ? [
-        { label: "Jev, after the full argument", accuracy: clean!.accuracy, brier: clean!.brier, kind: "jev" },
-        { label: `Always ${pet}`, accuracy: clean!.baseline, kind: "base" },
-        { label: "Jev · facts only (before argument)", accuracy: clean!.prior, kind: "variant" },
-        { label: "Jev · case name only (memory probe)", accuracy: clean!.memo, kind: "variant" },
+        { label: "Jev, after the argument", accuracy: clean!.accuracy, brier: clean!.brier, kind: "jev" },
+        { label: `Always pick the ${pet}`, accuracy: clean!.baseline, kind: "base" },
+        { label: "Jev, facts only", accuracy: clean!.prior, kind: "variant" },
+        { label: "Jev, case name only", accuracy: clean!.memo, kind: "variant" },
       ]
     : [
-        { label: "Jev, after the full argument", accuracy: s.accuracy, brier: s.brier, kind: "jev" },
+        { label: "Jev, after the argument", accuracy: s.accuracy, brier: s.brier, kind: "jev" },
         ...[...s.baselines]
           .sort((a, b) => b.accuracy - a.accuracy)
-          .map((b) => ({ ...b, kind: (isJevVariant(b.label) ? "variant" : "base") as Row["kind"] })),
+          .map((b) => ({ ...b, label: baselineLabel(b.label, s), kind: (isJevVariant(b.label) ? "variant" : "base") as Row["kind"] })),
       ];
   const jevAcc = rows[0]!.accuracy;
   const baseAcc = useClean ? clean!.baseline : always?.accuracy;
@@ -42,67 +43,59 @@ export function Scoreboard(props: CountryProps) {
   const [ref, seen] = useInView<HTMLDivElement>();
   const n = useClean ? clean!.n : s.n;
 
+  const cleanTerms = clean ? s.byTerm.filter((t) => t.n >= 5 && clean.terms.includes(t.term)).map((t) => t.term) : [];
+  const since = s.byTerm.filter((t) => t.n >= 5)[0]?.term;
   let title: ReactNode;
   if (s.subsets?.length && gap <= 0.02 && both && both.accuracy > both.baseline) {
-    title = (
-      <>
-        Jev needs to <em>hear the argument</em>.
-      </>
-    );
+    title = "In India, Jev did no better than the obvious guess until it had both sides' arguments";
   } else if (gap > 0.005) {
-    title = (
-      <>
-        Jev beats the obvious guess by <span className="pink">{Math.round(gap * 100)} points</span>.
-      </>
-    );
-  } else title = <>Jev vs. the obvious guesses.</>;
+    title = <>Jev beat the obvious guess by {Math.round(gap * 100)} points</>;
+  } else title = "Jev against the obvious guess";
 
   return (
     <section className="section" id="scoreboard">
       <div className="wrap">
         <SectionHead
-          n="02"
-          kicker={`Scoreboard · ${s.name}`}
+          folio={FOLIO.scoreboard!}
+          kicker={`The Scoreboard · ${s.name}`}
           title={title}
           dek={
-            <>
-              {useClean ? (
-                <>
-                  <strong>On cases it can’t remember.</strong> These are the {clean!.n} cases from {clean!.label}, where Jev’s
-                  name-only guess is no better than chance, so its call has to come from the argument. The {pet} wins most of the
-                  time, so “always pick the {pet}” is the baseline to beat.
-                </>
-              ) : clean ? (
-                <>
-                  All {s.n} decided cases, including older ones Jev may remember. The {pet} wins most of the time, so “always pick the{" "}
-                  {pet}” is the baseline to beat.
-                </>
-              ) : (
-                <>
-                  The {pet} wins most of the time, so “always pick the {pet}” is the baseline to beat. We also ask Jev before it hears a word of
-                  argument (facts only) and from the case name alone (a memory check). n = {s.n} decided cases.
-                </>
-              )}
-              {gap <= 0.005 && always ? <strong> Overall, Jev does not beat “{always.label.toLowerCase()}” on raw accuracy.</strong> : null}
-            </>
+            useClean ? (
+              <>
+                These are the {clean!.n} cases from the Court's {termsPhrase(cleanTerms)}. Given only a case's name, Jev can't say who won, so
+                it isn't recalling answers. The {pet} wins about {Math.abs(clean!.baseline - 2 / 3) < 0.04 ? "two out of three cases" : `${pct(clean!.baseline)} of cases`}, so always
+                picking the {pet} scores {pct(clean!.baseline)}. That is the number to beat.
+              </>
+            ) : clean ? (
+              <>
+                Every U.S. case we ran{since ? `, from the ${since} term on` : ""}. Jev remembers some of the older ones, so read this as a best case.
+              </>
+            ) : (
+              <>
+                {s.n} judgments. The {pet} won {pct(always?.accuracy ?? 0)} of them, so always picking the {pet} scores {pct(always?.accuracy ?? 0)}.
+                Overall Jev scored {pct(s.accuracy)}.
+              </>
+            )
           }
           right={<CountryToggle value={props.country} onChange={props.setCountry} available={props.available} />}
         />
         {clean && (
-          <div className="seg seg--scope" role="tablist" aria-label="Which cases">
-            <button className={scope === "clean" ? "on" : ""} onClick={() => setScope("clean")}>
-              Beyond <span className="hide-sm">its </span>memory · {clean.n}
-            </button>
-            <button className={scope === "all" ? "on" : ""} onClick={() => setScope("all")}>
-              All<span className="hide-sm"> terms</span> · {s.n}
-            </button>
-          </div>
+          <Segmented
+            label="Which cases"
+            className="seg--scope"
+            value={scope}
+            onChange={setScope}
+            options={[
+              { value: "clean", label: `Recent cases · ${clean.n}` },
+              { value: "all", label: `All cases · ${s.n}` },
+            ]}
+          />
         )}
         <div className="score-grid" ref={ref}>
           <div className="panel">
             <div className="panel__lbl">
-              <span>Accuracy, final call</span>
-              <span>n = {n}</span>
+              <span>Share of cases called right</span>
+              <span>{n} cases</span>
             </div>
             <div className="bars">
               {rows.map((r, i) => {
@@ -111,7 +104,7 @@ export function Scoreboard(props: CountryProps) {
                   <div className={`bar bar--${r.kind}`} key={r.label}>
                     <div className="bar__label">
                       <span>{r.label}</span>
-                      {r.brier != null && <span className="bar__brier">Brier {r.brier.toFixed(3)}</span>}
+
                     </div>
                     <div className="bar__track">
                       <div className="bar__fill" style={{ width: seen ? `${w * 100}%` : "0%", transitionDelay: `${i * 90}ms` }} />
@@ -126,52 +119,40 @@ export function Scoreboard(props: CountryProps) {
                 <span>{pct(lo)}</span>
                 {lo < 0.5 && (
                   <span className="bars__flip" style={{ left: `${((0.5 - lo) / (1 - lo)) * 100}%` }}>
-                    coin flip
+                    50%
                   </span>
                 )}
                 <span>100%</span>
               </div>
             </div>
             {s.country === "us" && (
-              <div className="context">
-                <div className="context__lbl">For context: published results on other SCOTUS case sets</div>
-                <div className="context__row">
-                  <span>Katz, Bommarito &amp; Blackman (2017), machine-learning model</span>
-                  <b>~70%</b>
-                </div>
-                <div className="context__row">
-                  <span>Ruger et al. (2004), panel of legal experts</span>
-                  <b>~59%</b>
-                </div>
-              </div>
+              <p className="context">
+                Other studies, different cases: a 2017 statistical model (Katz, Bommarito and Blackman) got about 70%. A 2004 panel of
+                legal experts (Ruger et al.) got about 59%.
+              </p>
             )}
           </div>
           {s.subsets?.length ? (
             <div className="panel">
-              <div className="panel__lbl">What was in the record</div>
+              <div className="panel__lbl">By what the record contained</div>
               <Subsets s={s} seen={seen} />
             </div>
           ) : (
             <div className="panel">
               <div className="panel__lbl">
-                <span>Jev gets sharper as it listens</span>
-                {clean && <span>all terms</span>}
+                <span>Accuracy rises as Jev reads more of the argument</span>
+                {clean && <span>all cases</span>}
               </div>
               <ProgressChart s={s} seen={seen} />
-              <AucStrip
-                before={useClean ? clean!.aucPrior : s.aucPrior}
-                after={useClean ? clean!.auc : s.auc}
-                scope={useClean ? `ranking AUC · ${clean!.label}` : "ranking AUC · all terms"}
-                seen={seen}
-              />
+              <AucStrip before={useClean ? clean!.aucPrior : s.aucPrior} after={useClean ? clean!.auc : s.auc} seen={seen} />
             </div>
           )}
         </div>
         {s.subsets?.length ? (
           <div className="panel panel--mt">
-            <div className="panel__lbl">Accuracy as the judgment unfolds</div>
+            <div className="panel__lbl">Accuracy as Jev reads more of the record</div>
             <ProgressChart s={s} seen={seen} />
-            <AucStrip before={s.aucPrior} after={s.auc} scope="ranking AUC" seen={seen} />
+            <AucStrip before={s.aucPrior} after={s.auc} seen={seen} />
           </div>
         ) : null}
         {s.byTerm.filter((t) => t.n >= 5).length > 1 && <ByTerm s={s} />}
@@ -181,7 +162,7 @@ export function Scoreboard(props: CountryProps) {
 }
 
 /** Ranking quality before vs after argument (ROC AUC; 0.5 = coin flip). */
-function AucStrip(props: { before?: number; after?: number; scope: string; seen: boolean }) {
+function AucStrip(props: { before?: number; after?: number; seen: boolean }) {
   const { before, after } = props;
   if (before == null || after == null) return null;
   const f = (v: number) => clamp((v - 0.5) / 0.5, 0, 1) * 100;
@@ -189,8 +170,8 @@ function AucStrip(props: { before?: number; after?: number; scope: string; seen:
   return (
     <div className="auc">
       <p className="auc__text">
-        Before the argument, Jev’s ranking is {near ? "near coin-flip" : "decent"} (AUC {before.toFixed(2)}). After it:{" "}
-        <span className="pink">{after.toFixed(2)}</span>.
+        {near ? "Before the argument, Jev can barely tell winners from losers" : "Before the argument, Jev ranks cases fairly well"} (AUC{" "}
+        {before.toFixed(2)}, where 0.5 is guessing). After it: <span className="pink">{after.toFixed(2)}</span>.
       </p>
       <div className="auc__track">
         <span className="auc__span" style={{ left: `${f(before)}%`, width: props.seen ? `${f(after) - f(before)}%` : 0 }} />
@@ -198,8 +179,7 @@ function AucStrip(props: { before?: number; after?: number; scope: string; seen:
         <span className="auc__after" style={{ left: props.seen ? `${f(after)}%` : `${f(before)}%` }} />
       </div>
       <div className="auc__axis">
-        <span>0.5 coin flip</span>
-        <span>{props.scope}</span>
+        <span>0.5 guessing</span>
         <span>1.0 perfect</span>
       </div>
     </div>
@@ -219,8 +199,8 @@ export function Subsets(props: { s: CountrySummary; seen: boolean }) {
         return (
           <div className={`subset ${up ? "subset--up" : "subset--down"}`} key={x.label}>
             <div className="subset__top">
-              <span className="subset__label">{x.label}</span>
-              <span className="subset__n">n = {x.n}</span>
+              <span className="subset__label">{subsetLabel(x.label)}</span>
+              <span className="subset__n">{x.n} cases</span>
             </div>
             <div className="subset__track">
               <span className="subset__span" style={{ left: `${f(Math.min(x.accuracy, x.baseline))}%`, width: props.seen ? `${Math.abs(f(x.accuracy) - f(x.baseline))}%` : 0, transitionDelay: `${i * 120 + 300}ms` }} />
@@ -229,7 +209,7 @@ export function Subsets(props: { s: CountrySummary; seen: boolean }) {
             </div>
             <div className="subset__vals">
               <span className="pink">Jev {pct(x.accuracy)}</span>
-              <span className="dim">always {app} {pct(x.baseline)}</span>
+              <span className="dim">Always the {app}: {pct(x.baseline)}</span>
               <span className={up ? "subset__delta up" : "subset__delta"}>
                 {up ? "+" : "−"}
                 {Math.abs(Math.round((x.accuracy - x.baseline) * 100))} pts
@@ -241,7 +221,7 @@ export function Subsets(props: { s: CountrySummary; seen: boolean }) {
       <div className="bars__axis">
         <span>40%</span>
         <span className="bars__flip" style={{ left: `${f(0.5)}%` }}>
-          coin flip
+          50%
         </span>
         <span>100%</span>
       </div>
@@ -274,7 +254,7 @@ function ProgressChart(props: { s: CountrySummary; seen: boolean }) {
         <svg width={W} height={H}>
           <defs>
             <linearGradient id="p-area" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0" stopColor="var(--pink)" stopOpacity="0.22" />
+              <stop offset="0" stopColor="var(--pink)" stopOpacity="0.12" />
               <stop offset="1" stopColor="var(--pink)" stopOpacity="0" />
             </linearGradient>
           </defs>
@@ -289,8 +269,8 @@ function ProgressChart(props: { s: CountrySummary; seen: boolean }) {
           {base && base.accuracy >= lo && base.accuracy <= hi && (
             <g>
               <line x1={m.l} x2={W - m.r} y1={y(base.accuracy)} y2={y(base.accuracy)} className="baseline-line" />
-              <text x={m.l + 8} y={y(base.accuracy) - 7} className="baseline-lbl">
-                {base.label} · {pct(base.accuracy)}
+              <text x={W - m.r - 4} y={y(base.accuracy) + 15} textAnchor="end" className="baseline-lbl">
+                {baselineLabel(base.label, s)}: {pct(base.accuracy)}
               </text>
             </g>
           )}
@@ -314,7 +294,7 @@ function ProgressChart(props: { s: CountrySummary; seen: boolean }) {
               transition={{ delay: 0.15 * i + 0.2 }}
             >
               <title>
-                {Math.round(p.x * 100)}% heard: {pct(p.accuracy, 1)} accurate, Brier {p.brier.toFixed(3)}
+                After {Math.round(p.x * 100)}% of the argument: {pct(p.accuracy, 1)} right
               </title>
             </motion.circle>
           ))}
@@ -333,7 +313,7 @@ function ProgressChart(props: { s: CountrySummary; seen: boolean }) {
           </text>
           {W > 460 && (
             <text x={(m.l + W - m.r) / 2} y={H - 12} textAnchor="middle" className="axis-lbl">
-              share of argument heard →
+              Share of the argument read
             </text>
           )}
           <text x={W - m.r} y={H - 12} textAnchor="end" className="axis-lbl">
@@ -355,14 +335,20 @@ function ByTerm(props: { s: CountrySummary }) {
     <div className="byterm" ref={ref}>
       <div className="panel__lbl">
         <span>
-          By {props.s.country === "us" ? "term" : "year"}
-          {ct.size ? <span className="byterm__cleanlbl"> · shaded = beyond Jev’s memory</span> : null}
+          By year decided
+          {ct.size ? <span className="byterm__cleanlbl"> · shaded: past Jev's memory</span> : null}
         </span>
-        <span className="legend"><i className="lg-jev" /> Jev <i className="lg-base" /> always-{props.s.sideNames.petitioner.toLowerCase()}</span>
+        <span className="legend">
+          <i className="lg-jev" /> Jev <i className="lg-base" /> Always the {props.s.sideNames.petitioner.toLowerCase()}
+        </span>
       </div>
       <div className="byterm__cols">
         {t.map((r, i) => (
-          <div className={`byterm__col ${ct.has(r.term) ? "byterm__col--clean" : ""}`} key={r.term} title={`${r.term}: Jev ${pct(r.accuracy)} vs baseline ${pct(r.baseline)} (n=${r.n})`}>
+          <div
+            className={`byterm__col ${ct.has(r.term) ? "byterm__col--clean" : ""}`}
+            key={r.term}
+            title={`Decided ${yearDecided(r.term, props.s.country)}: Jev ${pct(r.accuracy)}, always the petitioner ${pct(r.baseline)}, ${r.n} cases`}
+          >
             <div className="byterm__plot">
               <span className="byterm__base" style={{ bottom: `${f(r.baseline)}%` }} />
               <span
@@ -371,7 +357,7 @@ function ByTerm(props: { s: CountrySummary }) {
               />
               <span className="byterm__stem" style={{ bottom: `${f(Math.min(r.accuracy, r.baseline))}%`, height: `${Math.abs(f(r.accuracy) - f(r.baseline))}%`, opacity: seen ? 1 : 0 }} />
             </div>
-            <div className="byterm__lbl">{props.s.country === "us" ? `’${String(r.term).slice(2)}` : r.term}</div>
+            <div className="byterm__lbl">{yearDecided(r.term, props.s.country)}</div>
             <div className="byterm__n">{pct(r.accuracy)}</div>
           </div>
         ))}

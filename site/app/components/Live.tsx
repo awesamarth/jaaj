@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from "react";
 import type { LiveCase } from "../lib/data";
 import { fmtDate, fmtTime, pct, shortParty } from "../lib/util";
-import { SectionHead, Seat, Sparkline } from "./ui";
+import { FOLIO, SectionHead, Seat, Sparkline } from "./ui";
 
 const SENIORITY = [
   "john_g_roberts_jr", "clarence_thomas", "samuel_a_alito_jr", "sonia_sotomayor", "elena_kagan", "neil_gorsuch",
@@ -25,26 +25,18 @@ export function Live(props: { live: LiveCase[] }) {
     <section className="section live" id="record">
       <div className="wrap">
         <SectionHead
-          n="07"
-          kicker="On the record"
-          title={
-            <>
-              Sealed predictions. <em>No take-backs.</em>
-            </>
-          }
-          dek={
-            live.length
-              ? `${live.length} cases argued this term, not yet decided. Jev made each call ${earliest ? `on ${fmtDate(earliest)}` : ""}, and the full ledger is hashed below so nobody, including us, can quietly edit it. Come back in June and check our work.`
-              : "Predictions for argued-but-undecided cases will appear here, timestamped before the Court rules."
-          }
+          folio={FOLIO.record!}
+          kicker="Open Calls"
+          title={`Jev's calls on ${live.length} cases the Court hasn't decided`}
+          dek={`The Court heard these cases this term and hasn't ruled on them. Jev's calls were saved${earliest ? ` on ${fmtDate(earliest, { month: "long", day: "numeric", year: "numeric" })}` : ""}, and we published the file's SHA-256 fingerprint. Changing a single character in the file would change the fingerprint. Rulings come out by the end of June.`}
         />
         {ledger.length > 0 && (
           <div className="ledger">
             {ledger.map((l) => (
               <div className="ledger__row" key={l.file}>
                 <div className="ledger__k">
-                  Sealed ledger{l.sealedAt ? ` · ${fmtDate(l.sealedAt)} ${fmtTime(l.sealedAt)}` : ""}
-                  {l.count ? ` · ${l.count} predictions` : ""}
+                  <span>Saved {l.sealedAt ? `${fmtDate(l.sealedAt)}, ${fmtTime(l.sealedAt)}` : ""}</span>
+                  {l.count ? <span>{l.count} predictions</span> : null}
                 </div>
                 <div className="ledger__hash">
                   <span className="ledger__algo">SHA-256</span>
@@ -52,9 +44,11 @@ export function Live(props: { live: LiveCase[] }) {
                 </div>
                 <div className="ledger__links">
                   <a href={`/ledger/${l.file}`} target="_blank" rel="noreferrer">
-                    {l.file} ↗
+                    {l.file}
                   </a>
-                  <span className="dim">verify: shasum -a 256 {l.file}</span>
+                  <span>
+                    Check it yourself: <code>shasum -a 256 {l.file}</code>
+                  </span>
                 </div>
               </div>
             ))}
@@ -70,7 +64,8 @@ export function Live(props: { live: LiveCase[] }) {
         {live.length > LIMIT && (
           <div className="receipts__more">
             <button className="btn btn--ghost" onClick={() => setAll((a) => !a)}>
-              {all ? "Show fewer" : `Show all ${live.length} sealed predictions`}
+              <span className="ctl__ghost" aria-hidden>Show all {live.length}</span>
+              <span className="ctl__val">{all ? "Show fewer" : `Show all ${live.length}`}</span>
             </button>
           </div>
         )}
@@ -92,8 +87,8 @@ function Receipt(props: { c: LiveCase; i: number; ledgerHash?: string }) {
   return (
     <article className="receipt" style={{ animationDelay: `${props.i * 40}ms` }}>
       <div className="receipt__top">
-        <span>Prediction record</span>
         <span>No. {c.docket}</span>
+        <span>Waiting on the Court</span>
       </div>
       <h3 className="receipt__title">{c.title}</h3>
       <div className="receipt__dates">
@@ -103,26 +98,19 @@ function Receipt(props: { c: LiveCase; i: number; ledgerHash?: string }) {
           </div>
         )}
         <div>
-          <span className="k">Predicted</span> {fmtDate(c.predictedAt)} · {fmtTime(c.predictedAt)}
+          <span className="k">Called</span> {fmtDate(c.predictedAt)}
         </div>
       </div>
       <div className="receipt__call">
         <div>
-          <div className="k">Jev’s call</div>
+          <div className="k">Jev's call</div>
           <div className="receipt__who">{who}</div>
-          <div className="receipt__side">{c.predicted === "petitioner" ? "Petitioner" : "Respondent"} wins</div>
+          <div className="receipt__side">the {c.predicted}</div>
         </div>
         <div className="receipt__p">
           {Math.round(pWho * 100)}
           <span>%</span>
         </div>
-      </div>
-      <div className="receipt__conf">
-        <span className="k">Confidence</span>
-        <span className="receipt__confbar">
-          <i style={{ width: `${Math.max(3, c.confidence * 100)}%` }} />
-        </span>
-        <span className="mono">{pct(c.confidence)}</span>
       </div>
       {c.spark.length > 1 && (
         <div className="receipt__spark">
@@ -140,16 +128,15 @@ function Receipt(props: { c: LiveCase; i: number; ledgerHash?: string }) {
             ))}
           </div>
           <div className="receipt__count">
-            projected {Math.max(forPet, js.length - forPet)}–{Math.min(forPet, js.length - forPet)}
+            Jev's vote count: {Math.max(forPet, js.length - forPet)}–{Math.min(forPet, js.length - forPet)}
           </div>
         </div>
       )}
-      <div className="receipt__foot">
-        <span className="receipt__status">
-          <i /> Awaiting decision
-        </span>
-        {props.ledgerHash && <span className="receipt__seal">Ledger {props.ledgerHash.slice(0, 10)}…</span>}
-      </div>
+      {props.ledgerHash && (
+        <div className="receipt__foot">
+          <span>File fingerprint {props.ledgerHash.slice(0, 8)}…</span>
+        </div>
+      )}
     </article>
   );
 }

@@ -1,47 +1,47 @@
 import { useMemo, useState } from "react";
 import type { CaseSummary } from "../lib/data";
+import { yearDecided } from "../lib/copy";
 import { pct, shortParty } from "../lib/util";
 import type { CountryProps } from "./Scoreboard";
-import { CountryToggle, Glyph, SectionHead, Sparkline } from "./ui";
+import { CountryToggle, FOLIO, Glyph, SectionHead, Segmented, Sparkline } from "./ui";
 
 export function Gallery(props: CountryProps & { onOpen: (id: string) => void }) {
   const s = props.summary;
   const [mode, setMode] = useState<"misses" | "swings">("misses");
   const decided = useMemo(() => s.cases.filter((c) => c.truth), [s.cases]);
   const misses = useMemo(() => decided.filter((c) => c.correct === false).sort((a, b) => b.surprise - a.surprise).slice(0, 9), [decided]);
-  const swings = useMemo(
-    () => [...decided].sort((a, b) => b.swing + b.flips * 0.06 - (a.swing + a.flips * 0.06)).slice(0, 9),
-    [decided],
-  );
+  const swings = useMemo(() => [...decided].sort((a, b) => b.swing + b.flips * 0.06 - (a.swing + a.flips * 0.06)).slice(0, 9), [decided]);
   const list = mode === "misses" ? misses : swings;
   return (
     <section className="section" id="parted">
       <div className="wrap">
         <SectionHead
-          n="04"
-          kicker={`Where Jev and the Court parted ways · ${s.name}`}
-          title={mode === "misses" ? <>The ones Jev got <em>wrong</em>.</> : <>The ones that changed its mind.</>}
+          folio={FOLIO.parted!}
+          kicker={`Misses · ${s.name}`}
+          title={mode === "misses" ? "Where Jev got it wrong" : "Where Jev changed its mind"}
           dek={
             mode === "misses"
-              ? "Ranked by how confident Jev was in the losing side. Tap any case to replay the argument and see where it went off the rails."
-              : "Ranked by how far Jev’s estimate travelled during argument. Some of these swings landed on the right answer; some didn’t."
+              ? "Sorted by how sure Jev was of the side that lost. Open any case to see where it went wrong."
+              : "Sorted by how far its estimate moved during the argument."
           }
           right={<CountryToggle value={props.country} onChange={props.setCountry} available={props.available} />}
         />
-        <div className="tabs tabs--big" role="tablist">
-          <button className={mode === "misses" ? "on" : ""} onClick={() => setMode("misses")} role="tab" aria-selected={mode === "misses"}>
-            Biggest misses <span className="tabs__n">{misses.length}</span>
-          </button>
-          <button className={mode === "swings" ? "on" : ""} onClick={() => setMode("swings")} role="tab" aria-selected={mode === "swings"}>
-            Biggest mind-changes <span className="tabs__n">{swings.length}</span>
-          </button>
-        </div>
+        <Segmented
+          label="Which cases"
+          className="seg--scope"
+          value={mode}
+          onChange={setMode}
+          options={[
+            { value: "misses", label: "Biggest misses" },
+            { value: "swings", label: "Biggest swings" },
+          ]}
+        />
         {list.length === 0 ? (
-          <p className="dim">Nothing here yet.</p>
+          <p className="dim">No cases yet.</p>
         ) : (
-          <div className="cards" key={mode + s.country}>
-            {list.map((c, i) => (
-              <CaseCard key={c.id} c={c} i={i} onOpen={props.onOpen} sideNames={s.sideNames} />
+          <div className="briefs" key={mode + s.country}>
+            {list.map((c) => (
+              <Brief key={c.id} c={c} onOpen={props.onOpen} />
             ))}
           </div>
         )}
@@ -50,42 +50,39 @@ export function Gallery(props: CountryProps & { onOpen: (id: string) => void }) 
   );
 }
 
-function CaseCard(props: { c: CaseSummary; i: number; onOpen: (id: string) => void; sideNames: { petitioner: string; respondent: string } }) {
+function Brief(props: { c: CaseSummary; onOpen: (id: string) => void }) {
   const { c } = props;
   const [pet, resp] = c.title.split(/\s+v\.\s+/);
-  const jevName = c.pFinal >= 0.5 ? shortParty(pet ?? props.sideNames.petitioner) : shortParty(resp ?? props.sideNames.respondent);
-  const winner = c.truth === "petitioner" ? shortParty(pet ?? "Petitioner") : shortParty(resp ?? "Respondent");
+  const petS = shortParty(pet ?? "Petitioner");
+  const respS = shortParty(resp ?? "Respondent");
+  const jevName = c.pFinal >= 0.5 ? petS : respS;
+  const winner = c.truth === "petitioner" ? petS : respS;
   return (
-    <button className="card" style={{ animationDelay: `${props.i * 50}ms` }} onClick={() => props.onOpen(c.id)}>
-      <div className="card__meta">
-        <span>{c.country === "us" ? `OT${c.term}` : c.term}</span>
-        <span>{c.docket}</span>
-        {c.split && <span>{c.split.replace("-", "–")}</span>}
+    <button className="brief" onClick={() => props.onOpen(c.id)}>
+      <div className="brief__meta">
+        <span>Decided {yearDecided(c.term, c.country)}</span>
+        <span>No. {c.docket}</span>
+        <Glyph ok={c.correct} className="brief__glyph" />
       </div>
-      <div className="card__title">{c.title}</div>
-      <div className="card__spark">
-        <Sparkline data={c.spark} truth={c.truth} w={260} h={64} strokeWidth={1.8} />
-        <span className="card__axis card__axis--t">▲ {props.sideNames.petitioner.slice(0, 3)}.</span>
-        <span className="card__axis card__axis--b">▼ Resp.</span>
+      <div className="brief__title">{c.title}</div>
+      <div className="brief__spark">
+        <Sparkline data={c.spark} truth={c.truth} w={260} h={56} strokeWidth={1.8} />
       </div>
-      <div className="card__foot">
+      <dl className="brief__facts">
         <div>
-          <div className="card__k">Jev said</div>
-          <div className="card__v pink">
-            {pct(c.pFinal >= 0.5 ? c.pFinal : 1 - c.pFinal)} <span>{jevName}</span>
-          </div>
+          <dt>Ruling</dt>
+          <dd>
+            {winner} won{c.split ? ` ${c.split.replace("-", "–")}` : ""}
+          </dd>
         </div>
         <div>
-          <div className="card__k">Court</div>
-          <div className="card__v">{winner}</div>
+          <dt>Jev said</dt>
+          <dd className="pink">
+            {pct(c.pFinal >= 0.5 ? c.pFinal : 1 - c.pFinal)} {jevName}
+          </dd>
         </div>
-        <Glyph ok={c.correct} className="card__glyph" />
-      </div>
-      <div className="card__stats">
-        <span>swing {Math.round(c.swing * 100)} pts</span>
-        <span>{c.flips} flip{c.flips === 1 ? "" : "s"}</span>
-        <span className="card__cta">Replay →</span>
-      </div>
+        </dl>
+      <div className="brief__cta">Replay this case</div>
     </button>
   );
 }

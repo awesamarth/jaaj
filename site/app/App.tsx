@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { country as countryOf, defaultCaseId, loadIndex, useCase, type DataSource, type SiteIndex } from "./lib/data";
-import { Nav } from "./components/Nav";
+import { Nameplate, Nav } from "./components/Nav";
 import { Hero } from "./components/Hero";
 import { Replay, Stage, type ClipLayout } from "./components/Replay";
 import { Scoreboard } from "./components/Scoreboard";
@@ -11,6 +11,7 @@ import { Memo } from "./components/Memo";
 import { Live } from "./components/Live";
 import { India } from "./components/India";
 import { Method, Footer } from "./components/Method";
+import { nameplateVariant } from "./lib/theme";
 
 function hashCase(): string | null {
   const m = /(?:^#|&)case=([^&]+)/.exec(window.location.hash);
@@ -36,10 +37,8 @@ function ClipView(props: { id: string; layout: ClipLayout }) {
         <Stage c={data} autoplay={false} playToken={0} clip={props.layout} />
       ) : null}
       <div className="clipfoot">
-        <span className="clipfoot__mark">
-          <span className="pink it">Jev</span> <span className="it dim">v.</span> The Court
-        </span>
-        <span className="clipfoot__tag">Verdict hidden until the end · real oral argument · {data ? "jev-1.16.0" : ""}</span>
+        <Nameplate variant={nameplateVariant()} small />
+        <span className="clipfoot__tag">Real oral argument. Ruling hidden until the end.</span>
       </div>
     </div>
   );
@@ -61,6 +60,7 @@ function Site() {
   const [ctry, setCtry] = useState<"us" | "in">("us");
   const [caseId, setCaseId] = useState<string | null>(null);
   const [playToken, setPlayToken] = useState(0);
+  const [playFor, setPlayFor] = useState<string | null>(null);
 
   useEffect(() => {
     loadIndex()
@@ -74,6 +74,7 @@ function Site() {
     const h = hashCase();
     if (h) {
       setCaseId(h);
+      setPlayFor(h);
       setPlayToken((t) => t + 1);
       const go = () => document.getElementById("stage")?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
       requestAnimationFrame(go);
@@ -88,6 +89,7 @@ function Site() {
       const h = hashCase();
       if (h) {
         setCaseId(h);
+        setPlayFor(h);
         setPlayToken((t) => t + 1);
       }
     };
@@ -98,7 +100,10 @@ function Site() {
   const openCase = useCallback((id: string, opts: { scroll?: boolean; play?: boolean } = {}) => {
     setCaseId(id);
     history.replaceState(null, "", `#case=${encodeURIComponent(id)}`);
-    if (opts.play !== false) setPlayToken((t) => t + 1);
+    if (opts.play !== false) {
+      setPlayFor(id);
+      setPlayToken((t) => t + 1);
+    }
     if (opts.scroll) document.getElementById("stage")?.scrollIntoView({ behavior: "smooth", block: "start" });
   }, []);
 
@@ -111,8 +116,8 @@ function Site() {
     return (
       <div className="boot">
         <div className="boot__card">
-          <div className="kicker">Sealed</div>
-          <p>Couldn't load the record: {error}</p>
+          <div className="kicker">Not available</div>
+          <p>The data didn't load: {error}</p>
         </div>
       </div>
     );
@@ -120,31 +125,30 @@ function Site() {
     return (
       <div className="boot">
         <div className="boot__mark">
-          <span className="pink it">Jev</span> <span className="it dim">v.</span> The Court
+          <Nameplate variant={nameplateVariant()} />
         </div>
         <div className="boot__bar" />
       </div>
     );
 
   const { index, source } = data;
+  const variant = nameplateVariant();
   const sel = countryOf(index, ctry) ?? index.countries[0]!;
   const us = countryOf(index, "us");
   const ind = countryOf(index, "in");
+  const hide = [
+    ...(us?.justices?.length ? [] : ["justices"]),
+    ...(us?.memo?.length ? [] : ["memory"]),
+    ...(index.live?.length ? [] : ["record"]),
+    ...(ind ? [] : ["india"]),
+  ];
 
   return (
     <>
-      <Nav
-        source={source}
-        model={index.model}
-        hide={[
-          ...(us?.justices?.length ? [] : ["justices"]),
-          ...(us?.memo?.length ? [] : ["memory"]),
-          ...(ind ? [] : ["india"]),
-        ]}
-      />
+      <Nav source={source} hide={hide} variant={variant} />
       <main>
-        <Hero index={index} onPlay={() => openCase(caseId ?? defaultCaseId(index) ?? "", { scroll: true })} />
-        <Replay index={index} caseId={caseId} onSelect={(id) => openCase(id)} playToken={playToken} />
+        <Hero index={index} variant={variant} hide={hide} onPlay={() => openCase(caseId ?? defaultCaseId(index) ?? "", { scroll: true })} />
+        <Replay index={index} caseId={caseId} onSelect={(id) => openCase(id)} playToken={playToken} playFor={playFor} />
         <Scoreboard summary={sel} country={ctry} setCountry={setCtry} available={available} />
         <Calibration summary={sel} country={ctry} setCountry={setCtry} available={available} />
         <Gallery summary={sel} country={ctry} setCountry={setCtry} available={available} onOpen={(id) => openCase(id, { scroll: true })} />

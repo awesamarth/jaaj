@@ -1,113 +1,108 @@
 import type { DataSource, SiteIndex } from "../lib/data";
 import { compact, fmtDate } from "../lib/util";
-import { SectionHead } from "./ui";
+import { Nameplate } from "./Nav";
+import { nameplateVariant } from "../lib/theme";
+import { FOLIO, SectionHead } from "./ui";
 
 export function Method(props: { index: SiteIndex }) {
   const { index } = props;
   return (
     <section className="section method" id="method">
       <div className="wrap">
-        <SectionHead n="09" kicker="Method" title={<>How the experiment works</>} />
+        <SectionHead folio={FOLIO.method!} kicker="Method" title="How we ran it" />
         <div className="method__grid">
           <ol className="method__steps">
             <li>
-              <h4>Seal the verdict</h4>
+              <h4>Hide the ruling.</h4>
               <p>
-                For each U.S. case we take the Oyez oral-argument transcript plus the pre-argument facts and question
-                presented, and strip anything that leaks the outcome: decision text, opinion titles, decision dates.
-                For India we take the judgment text and remove the headnote, the result line and the operative order.
+                U.S. cases use the oral argument transcript, which is recorded before the Court decides. Indian cases are cut down to the facts
+                and the lawyers' arguments.
               </p>
             </li>
             <li>
-              <h4>Feed it to Jev in slices</h4>
+              <h4>Read it in parts.</h4>
               <p>
-                Step 0 is facts and question only. Then the argument arrives in roughly equal chunks: petitioner, respondent,
-                rebuttal. After every chunk Jev ({index.model}), TypeSafe’s calibrated “System One” decision model,
-                gives P(petitioner wins) and, for SCOTUS, P(each justice votes for the petitioner). The headline number is the average of a direct
-                probability read and a two-option choice asked in both orders, which cancels out position bias.
+                Each argument is split into about a dozen parts. Jev sees the facts, then the first part, then the first two, and so on. Each
+                time it gives the petitioner's chance of winning and each justice's likely vote.
               </p>
             </li>
             <li>
-              <h4>Unseal and score</h4>
-              <p>
-                We compare the final call with the real outcome (from the Supreme Court Database for the U.S., and the
-                recorded disposition for India) and report accuracy, Brier score, log loss and calibration, next to
-                simple baselines: always the petitioner, facts only, and the name-only memory probe.
-              </p>
+              <h4>Score it.</h4>
+              <p>We compare Jev's last estimate with the real ruling from the Supreme Court Database.</p>
             </li>
             <li>
-              <h4>Check for memory</h4>
-              <p>
-                We also ask Jev to call each case from its name alone. Where that guess beats chance, Jev probably remembers the
-                outcome, so the headline number uses only terms where the name-only probe falls to chance. For scale: a
-                well-known machine-learning model (Katz, Bommarito &amp; Blackman, 2017) called about 70% of SCOTUS outcomes, and a panel of
-                legal experts (Ruger et al., 2004) about 59%. Those are different case sets, so treat them as context, not a head-to-head.
-              </p>
+              <h4>Check for memory.</h4>
+              <p>Jev also guesses every case from its name alone. If that works, it is remembering, not reading.</p>
             </li>
             <li>
-              <h4>Go on the record</h4>
-              <p>
-                For cases argued this term and not yet decided, predictions are published with a timestamp before the
-                decision. This is the only test that is completely leak-proof.
-              </p>
+              <h4>Commit in public.</h4>
+              <p>For cases still waiting on a ruling, we save Jev's calls and publish the file's fingerprint.</p>
             </li>
           </ol>
           <aside className="method__aside">
-            <h4>Caveats, plainly</h4>
+            <h4 className="method__h">Caveats</h4>
             <ul>
               <li>
-                <strong>Memorization.</strong> Older decided cases are likely in the model’s training data, and the name-only probe
-                shows it. That’s why the headline uses only the terms beyond Jev’s memory, and why the sealed live predictions matter most.
+                <strong>Memory.</strong> Jev knows the outcomes of many older cases. That's why the headline only uses the two most recent terms.
               </li>
               <li>
-                <strong>Leakage.</strong> Transcripts and judgments can hint at the result (a justice’s tone, a
-                judgment’s framing). We strip what we can and flag the rest.
+                <strong>Case summaries.</strong> The facts for U.S. cases come from Oyez summaries, some written after the ruling. We removed
+                sentences that state the outcome, but some slant may remain.
               </li>
               <li>
-                <strong>“Petitioner wins”</strong> flattens split dispositions (partly allowed, vacated in part) into a
-                binary call. Indian “disposed of” matters are excluded.
+                <strong>"Petitioner wins."</strong> Partial wins and unusual outcomes are counted the way the Supreme Court Database codes them.
               </li>
               <li>
-                <strong>Jev variants.</strong> Rows marked “Jev ·” are the same model with less information (facts only, name only)
-                or a single read-out (Noul or Choice alone). They are diagnostics, not independent baselines.
+                <strong>Small samples.</strong> 119 recent cases is enough for a clear result, not for fine distinctions. Treat single-digit
+                gaps with care.
               </li>
               <li>
-                <strong>Small samples.</strong> A few hundred cases means wide error bars, especially per justice and per
-                term.
+                <strong>India.</strong> Some judgments mention earlier orders, like a stay being granted, that hint at the outcome. Those were
+                public before the ruling, so we kept them.
               </li>
             </ul>
-            <h4>Data</h4>
+            <h4 className="method__h">Sources</h4>
             <ul className="method__src">
               <li>
-                <a href="https://www.oyez.org" target="_blank" rel="noreferrer">Oyez</a>: oral-argument transcripts and
-                case facts
+                <a href="https://www.oyez.org" target="_blank" rel="noreferrer">
+                  Oyez
+                </a>
+                , oral argument transcripts
               </li>
               <li>
-                <a href="http://scdb.la.psu.edu" target="_blank" rel="noreferrer">The Supreme Court Database (SCDB)</a>: outcomes and votes
+                <a href="http://scdb.la.psu.edu" target="_blank" rel="noreferrer">
+                  The Supreme Court Database
+                </a>
+                , 2026 release 1, rulings and votes
               </li>
               <li>
                 <a href="https://registry.opendata.aws/indian-supreme-court-judgments/" target="_blank" rel="noreferrer">
-                  Indian Supreme Court Judgments, AWS Open Data
-                </a>{" "}
-                (CC-BY-4.0)
+                  Indian Supreme Court Judgments
+                </a>
+                , AWS Open Data, CC-BY-4.0
               </li>
+              <li>Model: TypeSafe Jev, {index.model}</li>
             </ul>
-            <div className="method__totals">
+            <dl className="method__totals">
               <div>
-                <span>{index.totals.cases.toLocaleString()}</span> cases
+                <dt>Cases</dt>
+                <dd>{index.totals.cases.toLocaleString()}</dd>
               </div>
               <div>
-                <span>{compact(index.totals.jevCalls)}</span> Jev calls
+                <dt>Jev calls</dt>
+                <dd>{compact(index.totals.jevCalls)}</dd>
               </div>
               <div>
-                <span>{compact(index.totals.tokens)}</span> tokens
+                <dt>Tokens</dt>
+                <dd>{compact(index.totals.tokens)}</dd>
               </div>
               {index.totals.usd > 0 && (
                 <div>
-                  <span>${index.totals.usd.toLocaleString(undefined, { maximumFractionDigits: 0 })}</span> spent
+                  <dt>Cost</dt>
+                  <dd>${index.totals.usd.toFixed(2)}</dd>
                 </div>
               )}
-            </div>
+            </dl>
           </aside>
         </div>
       </div>
@@ -119,14 +114,11 @@ export function Footer(props: { index: SiteIndex; source: DataSource }) {
   return (
     <footer className="footer">
       <div className="wrap footer__inner">
-        <div className="footer__mark">
-          <span className="pink it">Jev</span> <span className="it dim">v.</span> The Court
-        </div>
+        <Nameplate variant={nameplateVariant()} small />
         <div className="footer__meta">
-          <span>Model {props.index.model}</span>
-          <span>Data generated {fmtDate(props.index.generatedAt)}</span>
-          {props.source === "mock" && <span className="badge">Preview data: synthetic numbers</span>}
-          <span>An experiment with TypeSafe’s Jev. Not legal advice. Not affiliated with any court.</span>
+          <span>Data from {fmtDate(props.index.generatedAt, { month: "long", day: "numeric", year: "numeric" })}</span>
+          {props.source === "mock" && <span className="badge">Sample data</span>}
+          <span>An experiment with TypeSafe's Jev. Not legal advice. Not affiliated with any court.</span>
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { allCases, curated, useCase, type CaseDetail, type CaseSummary, type SiteIndex } from "../lib/data";
 import { clamp, fmtDate, interpAt, partyNames, pct, prefersReducedMotion, useChase, useInView, useMedia, useSize } from "../lib/util";
-import { Glyph, SectionHead, Seat, Sparkline } from "./ui";
+import { FOLIO, Glyph, SectionHead, Seat, Sparkline } from "./ui";
 
 type Step = CaseDetail["steps"][number];
 
@@ -10,29 +10,25 @@ const SENIORITY = [
   "sonia_sotomayor", "elena_kagan", "neil_gorsuch", "brett_m_kavanaugh", "amy_coney_barrett", "ketanji_brown_jackson",
 ];
 
-export function Replay(props: { index: SiteIndex; caseId: string | null; onSelect: (id: string) => void; playToken: number }) {
+export function Replay(props: { index: SiteIndex; caseId: string | null; onSelect: (id: string) => void; playToken: number; playFor: string | null }) {
   const { data: c, error } = useCase(props.caseId);
   const [ref, seen] = useInView<HTMLDivElement>({ margin: "0px 0px -35% 0px" });
   return (
     <section className="section replay" id="replay">
       <div className="wrap">
         <SectionHead
-          n="01"
+          folio={FOLIO.replay!}
           kicker="The Replay"
-          title={
-            <>
-              Watch Jev <em>listen</em>.
-            </>
-          }
-          dek="Each case is fed to Jev one slice of oral argument at a time. After every slice it states the odds that the petitioner wins, and how each justice will vote. The verdict stays sealed until the end."
+          title="Watch Jev's estimate move through an argument"
+          dek="Pick a case. The pink line is Jev's estimate that the petitioner wins, updated after each part of the oral argument. The ruling appears at the end."
         />
         <Picker index={props.index} current={props.caseId} onSelect={props.onSelect} />
       </div>
-      <div className="wrap wrap--wide" ref={ref} id="stage">
+      <div className="wrap" ref={ref} id="stage">
         {error ? (
-          <div className="stage stage--empty">Couldn't open this case ({error}).</div>
+          <div className="stage stage--empty">This case didn't load ({error}).</div>
         ) : c ? (
-          <Stage key={c.id} c={c} autoplay={seen} playToken={props.playToken} />
+          <Stage key={c.id} c={c} autoplay={seen || props.playFor === c.id} playToken={props.playToken} armed={props.playFor === c.id} />
         ) : (
           <div className="stage stage--loading">
             <div className="boot__bar" />
@@ -69,7 +65,7 @@ function Picker(props: { index: SiteIndex; current: string | null; onSelect: (id
           </svg>
           <input
             value={q}
-            placeholder={`Search ${all.length} cases — “Dobbs”, “22-451”, “2019”…`}
+            placeholder={`Search ${all.length} cases by name, docket or year`}
             onChange={(e) => {
               setQ(e.target.value);
               setOpen(true);
@@ -101,7 +97,7 @@ function Picker(props: { index: SiteIndex; current: string | null; onSelect: (id
                   >
                     <span className="search__title">{r.title}</span>
                     <span className="search__meta">
-                      {r.country === "us" ? `OT${r.term}` : `IN ${r.term}`} · {r.docket}
+                      {r.country === "us" ? `${r.term} term` : `India, ${r.term}`} · {r.docket}
                     </span>
                   </button>
                 </li>
@@ -109,7 +105,7 @@ function Picker(props: { index: SiteIndex; current: string | null; onSelect: (id
             </ul>
           )}
         </div>
-        <div className="tabs" role="tablist">
+        <div className="tabs" role="tablist" aria-label="Case lists">
           {groups.map((x) => (
             <button key={x.key} role="tab" aria-selected={tab === x.key} className={tab === x.key ? "on" : ""} onClick={() => setTab(x.key)}>
               {x.label}
@@ -128,7 +124,7 @@ function Picker(props: { index: SiteIndex; current: string | null; onSelect: (id
               title={c.title}
             >
               <span className="chip__meta">
-                {c.country === "us" ? `OT${c.term}` : `IN ${c.term}`}
+                {c.country === "us" ? `${c.term} term` : `India, ${c.term}`}
                 {c.split ? ` · ${c.split.replace("-", "–")}` : ""}
               </span>
               <span className="chip__title">{c.title}</span>
@@ -144,7 +140,7 @@ function Picker(props: { index: SiteIndex; current: string | null; onSelect: (id
 // ───────────────────────── stage ─────────────────────────
 export type ClipLayout = "square" | "landscape" | "portrait";
 
-export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: number; clip?: ClipLayout }) {
+export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: number; armed?: boolean; clip?: ClipLayout }) {
   const { c } = props;
   const steps = c.steps;
   const n = steps.length;
@@ -183,12 +179,14 @@ export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: numb
   useEffect(() => {
     if (props.playToken !== tokenRef.current) {
       tokenRef.current = props.playToken;
+      // a play request for a different case: this stage is about to be replaced, so ignore it
+      if (!props.armed) return;
       startedRef.current = true;
       setStep(0);
       setUnsealed(false);
       setPlaying(true);
     }
-  }, [props.playToken]);
+  }, [props.playToken, props.armed]);
 
   // the clock
   useEffect(() => {
@@ -271,33 +269,39 @@ export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: numb
     >
       <header className="stage__head">
         <div className="stage__meta">
-          <span className="stage__brand">
-            <b>Jev</b> v. The Court
-          </span>
-          <span>{c.country === "us" ? `October Term ${c.term}` : `${c.court} · ${c.term}`}</span>
+          {props.clip && (
+            <span className="stage__brand">
+              <span className="pink">Jev</span> v. The Court
+            </span>
+          )}
+          <span>{c.country === "us" ? "Supreme Court of the United States" : c.court}</span>
           <span>No. {c.docket}</span>
-          {c.argued && <span className="hide-sm">Argued {fmtDate(c.argued)}</span>}
+          {c.argued ? <span className="hide-sm">Argued {fmtDate(c.argued, { month: "long", day: "numeric", year: "numeric" })}</span> : <span className="hide-sm">{c.term}</span>}
         </div>
         <h3 className="stage__title" title={`${c.petitioner} v. ${c.respondent}`}>
           {names.pet} <em>v.</em> {names.resp}
         </h3>
         {c.question && <p className="stage__q">{plain(c.question)}</p>}
-        <button className="share" onClick={share} aria-label="Copy link to this replay">
-          {copied ? "Copied ✓" : <>Share<span className="hide-sm"> replay</span> ↗</>}
-        </button>
+        {!props.clip && (
+          <button className="share" onClick={share} aria-label="Copy a link to this case">
+            <span className="share__ghost" aria-hidden>Copy link</span>
+            <span className="share__val">{copied ? "Copied" : "Copy link"}</span>
+          </button>
+        )}
       </header>
 
       <div className="stage__grid">
         <div className="stage__chartcol">
           <div className="readout">
             <div className="readout__lbl">
-              <span className="dot-pink" /> Jev now leans
-              {step > 0 && Math.abs(delta) >= 0.005 && !unsealed && (
-                <span key={step} className={`readout__delta ${delta > 0 ? "up" : "down"}`}>
-                  {delta > 0 ? "▲" : "▼"} {Math.abs(Math.round(delta * 100))} pts
-                  <span className="hide-sm"> toward {delta > 0 ? petName : respName}</span>
-                </span>
-              )}
+              <span>Jev's estimate</span>
+              <span className="readout__delta">
+                {step > 0 && Math.abs(delta) >= 0.005 && !unsealed ? (
+                  <span key={step} className={delta > 0 ? "up" : "down"}>
+                    {Math.abs(Math.round(delta * 100))} pts toward {delta > 0 ? petName : respName}
+                  </span>
+                ) : null}
+              </span>
             </div>
             <div className="readout__row">
               <span className="readout__pct">{Math.round(leanP * 100)}%</span>
@@ -334,6 +338,7 @@ export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: numb
         <div className="bench bench--plain">
           <div className="bench__lbl">
             <span>The bench</span>
+            <span className="bench__legend">Indian judgments give no individual votes.</span>
           </div>
           <div className="bench__roster">
             {benchOrdered.map((b) => (
@@ -347,13 +352,10 @@ export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: numb
           <div className="bench__lbl">
             <span>The bench</span>
             <span className="bench__legend">
-              {unsealed ? (
-                <>
-                  fill = Jev's read · <i className="vote-dot" /> = actual vote (top {petName} / bottom {respName})
-                </>
-              ) : (
-                <>fill = Jev's P(vote for {petName})</>
-              )}
+              Fill: Jev's estimate that each justice votes for {petName}.{" "}
+              <span className={unsealed ? "" : "bench__later"}>
+                Dot: the actual vote, top for {petName}, bottom for {respName}.
+              </span>
             </span>
           </div>
           <div className={`bench__seats ${benchOrdered.length > 5 ? "bench__seats--arc" : ""}`}>
@@ -375,7 +377,7 @@ export function Stage(props: { c: CaseDetail; autoplay: boolean; playToken: numb
                     {unsealed && b.vote ? (
                       <>
                         <Glyph ok={b.correct} />
-                        <span className="hide-sm">{b.vote === "petitioner" ? "Pet." : "Resp."}</span>
+                        <span className="hide-sm">{b.vote === "petitioner" ? shortSide(petName) : shortSide(respName)}</span>
                       </>
                     ) : pj != null ? (
                       pct(pj)
@@ -486,17 +488,10 @@ function ReplayChart(props: {
       >
         <defs>
           <linearGradient id="r-area" gradientUnits="userSpaceOnUse" x1="0" y1={y(1)} x2="0" y2={y(0)}>
-            <stop offset="0" stopColor="var(--pink)" stopOpacity="0.32" />
+            <stop offset="0" stopColor="var(--pink)" stopOpacity="0.14" />
             <stop offset="0.5" stopColor="var(--pink)" stopOpacity="0.0" />
-            <stop offset="1" stopColor="var(--pink)" stopOpacity="0.32" />
+            <stop offset="1" stopColor="var(--pink)" stopOpacity="0.14" />
           </linearGradient>
-          <filter id="r-glow" x="-20%" y="-20%" width="140%" height="140%">
-            <feGaussianBlur stdDeviation="4" result="b" />
-            <feMerge>
-              <feMergeNode in="b" />
-              <feMergeNode in="SourceGraphic" />
-            </feMerge>
-          </filter>
         </defs>
 
         {/* section bands */}
@@ -534,11 +529,11 @@ function ReplayChart(props: {
           </text>
         ))}
         <text x={m.l + 2} y={m.t - 12} className="rchart__side">
-          ▲ {props.petName} wins
+          {props.petName} wins
         </text>
         {(() => {
           // put the respondent label where the (full) curve never passes
-          const lw = (props.respName.length + 7) * 7.4 + 8;
+          const lw = (props.respName.length + 5) * 7.4 + 8;
           const band = [y(0) - 28, y(0) + 4];
           const clearAt = (x0: number) =>
             ps.every((p, i) => {
@@ -551,7 +546,7 @@ function ReplayChart(props: {
           const lx = opts.find(clearAt) ?? opts[0]!;
           return (
             <text x={lx} y={y(0) - 8} className="rchart__side rchart__side--resp">
-              ▼ {props.respName} wins
+              {props.respName} wins
             </text>
           );
         })()}
@@ -566,14 +561,13 @@ function ReplayChart(props: {
 
         {/* the curve */}
         <path d={area} fill="url(#r-area)" />
-        <path d={line} className="rchart__line" filter="url(#r-glow)" />
+        <path d={line} className="rchart__line" />
         {ps.map((p, i) =>
           i <= head + 0.01 ? <circle key={i} cx={x(i)} cy={y(p)} r={2.4} className="rchart__pt" /> : null,
         )}
 
         {/* playhead */}
         <line x1={hx} x2={hx} y1={m.t} y2={H - m.b} className="rchart__playhead" />
-        <circle cx={hx} cy={hy} r={13} className="rchart__halo" />
         <circle cx={hx} cy={hy} r={5.5} className="rchart__head" />
 
         {/* verdict line */}
@@ -624,7 +618,7 @@ function Stamp() {
   return (
     <div className={`stamp stamp--${phase}`} aria-hidden>
       <div className="stamp__inner">
-        <span className="stamp__small">Supreme Court · Record</span>
+        <span className="stamp__small">The ruling</span>
         <span className="stamp__big">Unsealed</span>
       </div>
     </div>
@@ -642,23 +636,18 @@ function Ticker(props: { steps: Step[]; step: number; c: CaseDetail }) {
   }, [step]);
   const s = steps[step]!;
   const shown = steps.slice(Math.max(0, step - 3), step + 1);
+  const names = partyNames(c.title, c.petitioner, c.respondent);
   return (
     <div className="ticker">
       <div className="ticker__head">
-        <span className="ticker__live">
-          <i /> {step === 0 ? "Before argument" : "Live transcript"}
-        </span>
-        <span className="ticker__sec">
-          {s.section} · {s.label}
-        </span>
-        <span className="ticker__count">
-          {String(step + 1).padStart(2, "0")}/{String(steps.length).padStart(2, "0")}
-        </span>
+        <span className="ticker__live">{c.country === "us" ? "Transcript" : "The record"}</span>
+        <span className="ticker__sec">{step === 0 ? "Facts" : sectionName(s.section)}</span>
+        <span className="ticker__count">{step === 0 ? "Before the argument" : `Part ${step} of ${steps.length - 1}`}</span>
       </div>
       <div className="ticker__body" ref={boxRef}>
         {step === 0 && (
           <div className="ticker__facts">
-            <div className="ticker__factlbl">What Jev knows so far</div>
+            <div className="ticker__factlbl">So far Jev has only the facts</div>
             <p>{plain(c.facts)}</p>
           </div>
         )}
@@ -666,19 +655,21 @@ function Ticker(props: { steps: Step[]; step: number; c: CaseDetail }) {
           <div key={st.idx} className={`ticker__chunk ${st.idx === step ? "cur" : "old"}`}>
             {st.idx > 0 && (
               <div className="ticker__divider">
-                <span>{st.label}</span>
-                <span className="ticker__p">Jev {pct(st.p)}</span>
+                <span>
+                  Part {st.idx} · {sectionName(st.section)}
+                </span>
+                <span className="ticker__p">
+                  Jev: {pct(st.p >= 0.5 ? st.p : 1 - st.p)} {st.p >= 0.5 ? names.petShort : names.respShort}
+                </span>
               </div>
             )}
             {st.excerpt.map((l, k) => (
               <div key={k} className={`line line--${l.role} ${l.side ? `line--${l.side}` : ""}`} style={{ animationDelay: `${k * 160}ms` }}>
                 <div className="line__who">
-                  {l.role === "advocate" && l.side === "petitioner" && <span className="tag">▲ {c.sideNames.petitioner}</span>}
-                  {l.role === "advocate" && l.side === "respondent" && <span className="tag">▼ {c.sideNames.respondent}</span>}
-                  {l.role === "advocate" && l.side === "amicus" && <span className="tag">Amicus</span>}
-                  {l.role === "record" && l.side === "petitioner" && <span className="tag">▲</span>}
-                  {l.role === "record" && l.side === "respondent" && <span className="tag">▼</span>}
                   <span className="line__name">{speakerName(l.speaker, l.role)}</span>
+                  {l.role === "advocate" && l.side === "petitioner" && <span className="tag">for {names.petShort}</span>}
+                  {l.role === "advocate" && l.side === "respondent" && <span className="tag">for {names.respShort}</span>}
+                  {l.role === "advocate" && l.side === "amicus" && <span className="tag">amicus</span>}
                 </div>
                 <div className="line__text">{l.text}</div>
               </div>
@@ -719,15 +710,13 @@ function Verdict(props: { c: CaseDetail; petName: string; respName: string; jHit
         </div>
       </div>
       <div className="verdict__row verdict__row--jev">
-        <div className="verdict__lbl">
-          <span className="dot-pink" /> Jev, sealed beforehand
-        </div>
+        <div className="verdict__lbl">Jev's final call</div>
         <div className="verdict__who pink">
           {Math.round(jevP * 100)}% <span className="verdict__on">{jevSide}</span>
         </div>
         <div className="verdict__sub">
-          started at {pct(c.pPrior >= 0.5 ? c.pPrior : 1 - c.pPrior)} {c.pPrior >= 0.5 ? petName : respName} on the facts alone
-          {c.flips > 0 ? ` · changed its mind ${c.flips}×` : ""}
+          Before the argument: {pct(c.pPrior >= 0.5 ? c.pPrior : 1 - c.pPrior)} {c.pPrior >= 0.5 ? petName : respName}.
+          {c.flips > 0 ? ` Switched sides ${c.flips} ${c.flips === 1 ? "time" : "times"} during the argument.` : ""}
         </div>
       </div>
       <div className={`verdict__call ${ok ? "ok" : "no"}`}>
@@ -735,20 +724,37 @@ function Verdict(props: { c: CaseDetail; petName: string; respName: string; jHit
         <span>{ok ? "Called it." : "Missed."}</span>
         {props.jKnown > 0 && (
           <span className="verdict__j">
-            {props.jHits}/{props.jKnown} justices read right
+            {props.jHits} of {props.jKnown} justices called right
           </span>
         )}
       </div>
       {c.memoP != null && (
         <div className="verdict__memo">
-          Name-only probe: {pct(c.memoP)} petitioner{" "}
-          <span className="dim">(what Jev guessed from the case name alone)</span>
+          From the case name alone, Jev guessed {pct(c.memoP >= 0.5 ? c.memoP : 1 - c.memoP)} {c.memoP >= 0.5 ? petName : respName}.
         </div>
       )}
     </div>
   );
 }
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const shortSide = (s: string) => (s.length > 9 ? s.slice(0, 8) + "." : s);
+
+function sectionName(section: string) {
+  const t0 = section.toLowerCase().trim();
+  const re = /^re-?argument/.test(t0);
+  const t = t0.replace(/^re-?argument\s*[·:-]?\s*/, "");
+  let x: string;
+  if (t.startsWith("facts") || t.startsWith("before")) x = "Facts";
+  else if (t.includes("rebuttal")) x = "Rebuttal";
+  else if (t.includes("amicus") || t.includes("united states")) x = "Amicus";
+  else if (t.startsWith("appellant")) x = "Appellant";
+  else if (t.startsWith("petitioner")) x = "Petitioner";
+  else if (t.startsWith("respondent")) x = "Respondent";
+  else if (t.startsWith("background")) x = "Background";
+  else if (t.includes("submission")) x = cap(t);
+  else x = cap(t);
+  return re ? `Reargument, ${x.toLowerCase()}` : x;
+}
 
 // ───────────────────────── controls ─────────────────────────
 function Controls(props: {
@@ -821,21 +827,22 @@ function Controls(props: {
       <button className="ctl ctl--speed" onClick={() => props.setSpeed(props.speed === 1 ? 2 : props.speed === 2 ? 0.5 : 1)} aria-label="Playback speed">
         {props.speed}×
       </button>
-      {props.canUnseal ? (
-        <button className="ctl ctl--unseal" onClick={props.onUnseal}>
-          Unseal
-        </button>
-      ) : (
-        <button
-          className="ctl ctl--unseal"
-          onClick={() => {
-            props.onSeek(0);
-            setTimeout(props.onToggle, 50);
-          }}
-        >
-          Replay
-        </button>
-      )}
+      <button
+        className="ctl ctl--unseal"
+        onClick={
+          props.canUnseal
+            ? props.onUnseal
+            : () => {
+                props.onSeek(0);
+                setTimeout(props.onToggle, 50);
+              }
+        }
+      >
+        <span className="ctl__ghost" aria-hidden>
+          Show ruling
+        </span>
+        <span className="ctl__val">{props.canUnseal ? "Show ruling" : "Replay"}</span>
+      </button>
     </div>
   );
 }

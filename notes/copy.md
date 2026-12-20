@@ -38,8 +38,8 @@ End label on mini chart: `{n}% {party it favors}`
 ## 01 · The Replay
 
 Kicker: `The Replay`
-Headline: **One case, start to finish**
-Dek: The line is Jev's estimate that the petitioner wins. It updates after each part of the oral argument. The real ruling appears at the end.
+Headline: **Watch Jev's estimate move through an argument**
+Dek: Pick a case. The pink line is Jev's estimate that the petitioner wins, updated after each part of the oral argument. The ruling appears at the end.
 
 Search placeholder: `Search {n} cases by name, docket or year`
 Pick groups: `Recent cases` · `Biggest misses` · `Biggest swings` · `Closest votes`
@@ -86,7 +86,7 @@ Bar labels:
 Context line (small, under bars):
 Other studies, different cases: a 2017 statistical model (Katz, Bommarito and Blackman) got about 70%. A 2004 panel of legal experts (Ruger et al.) got about 59%.
 
-Sub-chart headline: **More argument, better calls**
+Sub-chart label: **Accuracy rises as Jev reads more of the argument**
 Sub-chart caption: `Accuracy by how much of the argument Jev had read`
 x-axis: `Facts only` → `Full argument`
 AUC line: `Before the argument, Jev can barely tell winners from losers (AUC {0.59}, where 0.5 is guessing). After it: {0.86}.`
@@ -153,7 +153,7 @@ Rows: share of cases where the name-only guess was 75%+ confident AND right, by 
 ## 07 · Open calls
 
 Kicker: `Open Calls`
-Headline: **Twenty cases. No ruling yet. Jev has already called them.**
+Headline: **Jev's calls on 20 cases the Court hasn't decided**
 Dek:
 The Court heard these cases this term and hasn't decided them. Jev's calls were saved on {December 19, 2026} and the file's SHA-256 fingerprint was posted publicly. Changing a single character in the file would change the fingerprint. Rulings come out by the end of June.
 

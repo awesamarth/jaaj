@@ -1,7 +1,8 @@
 import { motion } from "motion/react";
 import { alwaysBaseline, type CountrySummary } from "../lib/data";
 import { pct, useInView, useMedia, useSize } from "../lib/util";
-import { SectionHead } from "./ui";
+import { FOLIO, SectionHead } from "./ui";
+import { yearDecided } from "../lib/copy";
 
 export function Memo(props: { summary: CountrySummary }) {
   const s = props.summary;
@@ -26,13 +27,11 @@ export function Memo(props: { summary: CountrySummary }) {
         return n ? old.reduce((a, m) => a + m.accuracy * m.n, 0) / n : null;
       })()
     : null;
+  void lift;
   const verdict = clean
-    ? `On older terms, the case name alone gets Jev ${oldMemo != null ? pct(oldMemo) : "far past chance"}: it remembers. On ${clean.label}, name-only accuracy collapses to ${pct(clean.memo)}, no better than a coin. Yet with the full argument Jev still hits ${pct(clean.accuracy)}, against ${pct(clean.baseline)} for always picking the petitioner.`
-    : lift > 0.08
-      ? "The name alone gets Jev well past the baseline, so some of what it knows about these cases is probably memory. Weigh the older terms with that in mind."
-      : lift > 0.02
-        ? "The name alone buys Jev a little over the baseline. Maybe some memory, but not enough to explain its full-argument accuracy."
-        : "Knowing only the name, Jev does about as well as always guessing the petitioner. That doesn't look like memorized outcomes.";
+    ? `On the older cases, the name alone got Jev ${oldMemo != null ? pct(oldMemo) : "well past chance"}. On the recent ones it got ${pct(clean.memo)}. With the argument, Jev got ${pct(clean.accuracy)} of those recent cases right.`
+    : null;
+  const myears = s.memoByYear ?? [];
 
   const W = Math.max(280, size.w);
   const H = small ? 260 : 320;
@@ -59,20 +58,10 @@ export function Memo(props: { summary: CountrySummary }) {
     <section className="section" id="memory">
       <div className="wrap">
         <SectionHead
-          n="06"
-          kicker="Did Jev just remember?"
-          title={
-            clean && clean.memo < 0.56 && clean.accuracy > clean.baseline ? (
-              <>
-                Jev remembers old cases. <em>It still wins the new ones.</em>
-              </>
-            ) : (
-              <>
-                The honest question: <em>is it recall, or reasoning?</em>
-              </>
-            )
-          }
-          dek="A model trained on the internet may already know how famous cases ended. So we asked Jev to predict each case from its name alone: no facts, no argument. If it had memorized outcomes, the name would be enough."
+          folio={FOLIO.memory!}
+          kicker="Memory"
+          title="Did Jev already know the answers?"
+          dek="Supreme Court rulings are all over the internet, and Jev learned from the internet. So for every case we also gave it only the name and asked who won. For cases decided up to 2023, the name was often enough. For cases decided in 2025 and 2026, Jev did no better than a coin flip. Those recent cases are the ones behind our headline number."
         />
         <div className="memo" ref={vref}>
           <div className="memo__chart" ref={ref}>
@@ -87,7 +76,7 @@ export function Memo(props: { summary: CountrySummary }) {
               ))}
               {terms.map((t, i) => (
                 <text key={t} x={x(i)} y={H - 12} textAnchor="middle" className="tick">
-                  {small && i % 2 ? "" : `OT${String(t).slice(2)}`}
+                  {small && i % 2 ? "" : yearDecided(t, "us")}
                 </text>
               ))}
               {ct.size > 0 &&
@@ -102,12 +91,12 @@ export function Memo(props: { summary: CountrySummary }) {
                       <rect x={x0} y={m.t} width={x1 - x0} height={H - m.t - m.b} className="memo__clean" />
                       {x1 - x0 > 130 ? (
                         <text x={x0 + 8} y={m.t + 16} className="memo__cleanlbl">
-                          Beyond its memory
+                          Past Jev's memory
                         </text>
                       ) : (
-                        <text x={x0 + 5} y={m.t + 14} className="memo__cleanlbl">
-                          <tspan x={x0 + 5}>Beyond</tspan>
-                          <tspan x={x0 + 5} dy={12}>memory</tspan>
+                        <text x={x0 + 6} y={m.t + 15} className="memo__cleanlbl">
+                          <tspan x={x0 + 6}>Past Jev's</tspan>
+                          <tspan x={x0 + 6} dy={13}>memory</tspan>
                         </text>
                       )}
                     </g>
@@ -143,7 +132,7 @@ export function Memo(props: { summary: CountrySummary }) {
                 const [lx, ly] = cands.find(([px, py]) => clear(px, py)) ?? cands[0]!;
                 return (
                   <text x={lx} y={ly} className="tick">
-                    coin flip
+                    Coin flip
                   </text>
                 );
               })()}
@@ -156,13 +145,13 @@ export function Memo(props: { summary: CountrySummary }) {
                   <g key={t}>
                     <circle cx={x(i)} cy={y(memo[i]!.accuracy)} r={4.5} className="memo__memopt">
                       <title>
-                        OT{t} name-only: {pct(memo[i]!.accuracy)} (n={memo[i]!.n})
+                        Decided {yearDecided(t, "us")}, name only: {pct(memo[i]!.accuracy)} of {memo[i]!.n} cases
                       </title>
                     </circle>
                     {f != null && (
                       <circle cx={x(i)} cy={y(f)} r={4.5} className="memo__fullpt">
                         <title>
-                          OT{t} full argument: {pct(f)}
+                          Decided {yearDecided(t, "us")}, with the argument: {pct(f)}
                         </title>
                       </circle>
                     )}
@@ -172,39 +161,58 @@ export function Memo(props: { summary: CountrySummary }) {
             </svg>
             <div className="legend legend--block">
               <span>
-                <i className="lg-jev" /> Full argument
+                <i className="lg-jev" /> With the argument
               </span>
               <span>
                 <i className="lg-hollow" /> Name only
               </span>
               <span>
-                <i className="lg-dash" /> Always petitioner
+                <i className="lg-dash" /> Always the petitioner
               </span>
+              <span className="legend__axis">Year decided</span>
             </div>
           </div>
           <div className="memo__side">
-            {clean && <div className="memo__scope">{clean.label} · n = {clean.n} · cases beyond Jev’s memory</div>}
+            {clean && <div className="memo__scope">Recent cases, {clean.n} of them</div>}
             <div className="memo__nums">
               <div>
-                <div className="mini-stats__n pink">{pct(clean ? clean.accuracy : s.accuracy)}</div>
-                <div className="mini-stats__l">full argument</div>
+                <div className="memo__n pink">{pct(clean ? clean.accuracy : s.accuracy)}</div>
+                <div className="memo__l">With the argument</div>
               </div>
               <div>
-                <div className="mini-stats__n">{pct(clean ? clean.memo : memoAcc)}</div>
-                <div className="mini-stats__l">name only</div>
+                <div className="memo__n">{pct(clean ? clean.memo : memoAcc)}</div>
+                <div className="memo__l">Name only</div>
               </div>
               {(clean || always) && (
                 <div>
-                  <div className="mini-stats__n dim">{pct(clean ? clean.baseline : always!.accuracy)}</div>
-                  <div className="mini-stats__l">always petitioner</div>
+                  <div className="memo__n dim">{pct(clean ? clean.baseline : always!.accuracy)}</div>
+                  <div className="memo__l">Always the petitioner</div>
                 </div>
               )}
             </div>
-            <p className="memo__verdict">{verdict}</p>
-            <p className="memo__note">
-              The cleanest test is a case Jev can’t have seen decided. That’s why the predictions below are sealed and
-              timestamped <em>before</em> the Court rules.
-            </p>
+            {verdict && <p className="memo__verdict">{verdict}</p>}
+            {myears.length > 0 && (
+              <div className="sure">
+                <div className="sure__head">Sure of the answer from the name alone</div>
+                <p className="sure__dek">Share of cases where Jev, given only the name, put 75% or more on the side that won.</p>
+                <table>
+                  <tbody>
+                    {myears.map((m) => (
+                      <tr key={m.year}>
+                        <td className="l">{m.year}</td>
+                        <td className="sure__barcol">
+                          <span className="sure__bar">
+                            <i style={{ width: seen ? `${(m.confident / 0.5) * 100}%` : 0 }} />
+                          </span>
+                        </td>
+                        <td>{pct(m.confident)}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="caption">By the year the ruling came out.</p>
+              </div>
+            )}
           </div>
         </div>
       </div>

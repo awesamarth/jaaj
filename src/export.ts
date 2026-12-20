@@ -266,9 +266,31 @@ function countrySummary(country: Country, rows: { c: CaseFile; r: RunFile }[]): 
       .sort((a, b) => b.n - a.n);
   }
 
+  const memoByYear: CountrySummary["memoByYear"] = [];
+  if (country === "us") {
+    const byY = new Map<number, { c: CaseFile; r: RunFile }[]>();
+    for (const d of memoRows) {
+      const yr = Number(d.c.truth!.decidedAt?.slice(0, 4));
+      if (!yr) continue;
+      (byY.get(yr) ?? byY.set(yr, []).get(yr)!).push(d);
+    }
+    for (const [year, sub] of [...byY.entries()].sort((a, b) => a[0] - b[0])) {
+      if (sub.length < 5) continue;
+      const sy = sub.map((d) => yOf(d.c.truth!.winner));
+      const mp = sub.map((d) => d.r.memo!.p);
+      memoByYear.push({
+        year,
+        n: sub.length,
+        accuracy: r4(acc(mp, sy)),
+        confident: r4(mean(mp.map((q, i) => (Math.abs(q - 0.5) > 0.25 && (q >= 0.5 ? 1 : 0) === sy[i] ? 1 : 0)))),
+      });
+    }
+  }
+
   return {
     country,
     clean,
+    memoByYear: memoByYear.length ? memoByYear : undefined,
     subsets,
     name: country === "us" ? "U.S. Supreme Court" : "Supreme Court of India",
     sideNames: sideNamesFor(country),

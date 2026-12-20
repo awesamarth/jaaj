@@ -31,6 +31,8 @@ export interface CountrySummary {
   byTerm: { term: number; n: number; accuracy: number; baseline: number }[];
   justices?: JusticeScore[]; // US only
   memo?: { term: number; n: number; accuracy: number }[]; // name-only probe accuracy per term
+  // name-only probe by the year the ruling came out; confident = Jev gave >75% to the side that won
+  memoByYear?: { year: number; n: number; accuracy: number; confident: number }[];
   // headline on cases beyond Jev's memory (terms where the name-only probe is at/below chance)
   clean?: {
     label: string; // "OT2024–OT2025"

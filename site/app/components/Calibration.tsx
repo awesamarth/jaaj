@@ -2,7 +2,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { pct, useInView, useSize } from "../lib/util";
 import type { CountryProps } from "./Scoreboard";
-import { CountryToggle, SectionHead } from "./ui";
+import { CountryToggle, FOLIO, SectionHead } from "./ui";
 
 export function Calibration(props: CountryProps) {
   const s = props.summary;
@@ -20,17 +20,22 @@ export function Calibration(props: CountryProps) {
   const base = s.baselines.find((b) => /always/i.test(b.label))?.accuracy;
   const rate = base == null ? "" : Math.abs(base - 2 / 3) < 0.05 ? "about two in three" : pct(base);
   const appeals = s.country === "in" ? "appeals" : "cases";
+  // a mid bin that shows the bias most plainly (India: Jev says ~55%, appellants win ~80%)
+  const midBin = [...bins].filter((b) => b.n >= 10 && b.meanPred >= 0.5).sort((a, b) => b.fracPos - b.meanPred - (a.fracPos - a.meanPred))[0];
+  void rate;
+  void appeals;
   let note: string | null = null;
   if (bias > 0.08) {
-    const court = s.country === "in" ? "India’s Supreme Court" : "the Court";
-    const verb = s.country === "in" ? "allows" : "rules for the petitioner in";
-    note = `Jev ranks ${s.country === "in" ? "Indian " : ""}cases well${s.auc != null ? ` (AUC ${s.auc.toFixed(2)})` : ""} but is systematically too pessimistic about ${pet}s: it doesn’t know ${court} ${verb} ${rate ? `${rate} ${appeals}` : "most cases"}.`;
+    note =
+      s.country === "in"
+        ? `Jev puts Indian cases in the right order, but its numbers run low.${midBin ? ` When it said ${Math.round(midBin.meanPred * 100)}%, the appellant won ${Math.round(midBin.fracPos * 100)}% of the time.` : ""} It doesn't know that India's Supreme Court allows about two of every three appeals.`
+        : `Jev's numbers run low: the ${pet} wins more often than it says.`;
   } else if (bias < -0.08) {
-    note = `Jev is systematically too optimistic about ${pet}s.`;
+    note = `Jev's numbers run high: the ${pet} wins less often than it says.`;
   } else if (hiBin && hiBin.fracPos - hiBin.meanPred > 0.02) {
-    note = `Well calibrated, if anything slightly cautious: when Jev says ${Math.round(hiBin.meanPred * 100)}%, it happens ${Math.round(hiBin.fracPos * 100)}% of the time.`;
+    note = `Mostly yes. When Jev said ${Math.round(hiBin.meanPred * 100)}%, the ${pet} won ${Math.round(hiBin.fracPos * 100)}% of the time. If anything, it is a little cautious.`;
   } else if (hiBin) {
-    note = `Well calibrated: when Jev says ${Math.round(hiBin.meanPred * 100)}%, it happens ${Math.round(hiBin.fracPos * 100)}% of the time.`;
+    note = `Mostly yes. When Jev said ${Math.round(hiBin.meanPred * 100)}%, the ${pet} won ${Math.round(hiBin.fracPos * 100)}% of the time.`;
   }
   const [hover, setHover] = useState<number | null>(null);
   const [ref, size] = useSize<HTMLDivElement>();
@@ -53,18 +58,10 @@ export function Calibration(props: CountryProps) {
     <section className="section" id="calibration">
       <div className="wrap">
         <SectionHead
-          n="03"
+          folio={FOLIO.calibration!}
           kicker={`Calibration · ${s.name}`}
-          title={
-            callout ? (
-              <>
-                When Jev says <span className="pink">{Math.round(callout.meanPred * 100)}%</span>, how often is it right?
-              </>
-            ) : (
-              "Does Jev mean what it says?"
-            )
-          }
-          dek={`A calibrated forecaster’s 70% calls come true 70% of the time. Each dot groups Jev’s final predictions by the probability it gave the ${pet}; its height is how often the ${pet} actually won. Dots on the diagonal = honest confidence.`}
+          title="When Jev says 80%, does it happen 80% of the time?"
+          dek={`Jev doesn't just pick a side. It gives a number: its estimate that the ${pet} wins. 75% means three to one for the ${pet}. We grouped the cases by that number and checked how often the ${pet} actually won. Dots on the diagonal mean the numbers can be taken at face value.`}
           right={<CountryToggle value={props.country} onChange={props.setCountry} available={props.available} />}
         />
         <div className="calib" ref={vref}>
@@ -109,15 +106,15 @@ export function Calibration(props: CountryProps) {
                 }
                 return (
                   <text x={best.cx} y={best.cy} className="diag-lbl" transform={`rotate(-45 ${best.cx} ${best.cy})`} textAnchor="middle">
-                    perfectly calibrated
+                    Perfect calibration
                   </text>
                 );
               })()}
               <text x={x(0.02)} y={y(0.97)} className="corner-lbl">
-                {s.sideNames.petitioner} actually won ↑
+                How often the {pet} actually won
               </text>
               <text x={x(1)} y={y(0) + 36} textAnchor="end" className="corner-lbl">
-                Jev’s P({pet} wins) →
+                Jev's estimate that the {pet} wins
               </text>
 
               {/* error whiskers from diagonal */}
@@ -160,8 +157,8 @@ export function Calibration(props: CountryProps) {
               )}
 
               {/* counts histogram */}
-              <text x={x(0) - 8} y={histTop + histH} textAnchor="end" className="tick">
-                n
+              <text x={x(0)} y={histTop - 8} className="tick">
+                Cases in each group
               </text>
               {s.calibration.map((b, i) => {
                 const h = (b.n / maxN) * histH;
@@ -180,40 +177,40 @@ export function Calibration(props: CountryProps) {
             </svg>
           </div>
           <div className="calib__side">
+            {note && <p className="calib__note">{note}</p>}
             {callout && (
               <div className="callout">
-                <div className="callout__lbl">The receipt</div>
+                <div className="callout__lbl">Example</div>
                 <p className="callout__big">
-                  In the {callout.n} cases where Jev gave the {pet} {pct(callout.lo)}–{pct(callout.hi)}, the {pet} won{" "}
-                  <span className="pink">{pct(callout.fracPos)}</span> of the time.
+                  In the {callout.n} cases where Jev gave the {pet} {pct(callout.lo)} to {pct(callout.hi)}, the {pet} won{" "}
+                  <span className="pink">{pct(callout.fracPos)}</span> of them.
                 </p>
               </div>
             )}
-            {note && <p className={`calib__note ${Math.abs(bias) > 0.08 ? "calib__note--warn" : ""}`}>{note}</p>}
-            <div className="mini-stats">
+            <dl className="mini-stats">
               <div>
-                <div className="mini-stats__n">{(ece * 100).toFixed(1)}</div>
-                <div className="mini-stats__l">pts avg. calibration gap</div>
+                <dt>Brier score</dt>
+                <dd>{s.brier.toFixed(3)}</dd>
+                <dd className="mini-stats__l">lower is better, guessing scores 0.25</dd>
               </div>
               <div>
-                <div className="mini-stats__n">{s.brier.toFixed(3)}</div>
-                <div className="mini-stats__l">Brier (0.250 = coin flip)</div>
+                <dt>Log loss</dt>
+                <dd>{s.logLoss.toFixed(3)}</dd>
+                <dd className="mini-stats__l">guessing scores 0.69</dd>
               </div>
               <div>
-                <div className="mini-stats__n">{s.logLoss.toFixed(3)}</div>
-                <div className="mini-stats__l">log loss (0.693 = coin flip)</div>
+                <dt>Average gap</dt>
+                <dd>{(ece * 100).toFixed(1)} pts</dd>
+                <dd className="mini-stats__l">between dots and the diagonal</dd>
               </div>
-            </div>
+            </dl>
             <div className="calib__hover">
               {hb ? (
                 <>
-                  <span className="mono">
-                    Jev said {pct(hb.lo)}–{pct(hb.hi)}
-                  </span>{" "}
-                  · {hb.n} cases · avg. call {pct(hb.meanPred)} · {pet} won <strong>{pct(hb.fracPos)}</strong>
+                  Jev said {pct(hb.lo)} to {pct(hb.hi)} in {hb.n} cases. The {pet} won <strong>{pct(hb.fracPos)}</strong> of them.
                 </>
               ) : (
-                <span className="dim">Hover or tap a dot for the bin details.</span>
+                <span className="dim">Point at a dot to see its group.</span>
               )}
             </div>
           </div>

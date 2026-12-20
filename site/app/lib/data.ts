@@ -43,7 +43,9 @@ export function useCase(id: string | null) {
       live = false;
     };
   }, [id]);
-  return state.id === id ? state : { id, data: null, error: null };
+  // keep showing the previous case until the next one has loaded, so the page never collapses mid-scroll
+  if (state.id === id) return state;
+  return { id, data: state.data, error: null, stale: true };
 }
 
 export function allCases(index: SiteIndex): CaseSummary[] {
@@ -88,10 +90,10 @@ export function curated(index: SiteIndex) {
   const landmarks = decided.filter((c) => LANDMARK_DOCKETS.has(c.docket)).sort((a, b) => b.term - a.term);
   const india = ind.filter((c) => c.truth).sort((a, b) => b.swing - a.swing).slice(0, 10);
   const groups: { key: string; label: string; cases: CaseSummary[] }[] = [
-    { key: "fresh", label: usC?.clean ? `Beyond its memory` : "Recent", cases: fresh },
+    { key: "fresh", label: "Recent cases", cases: fresh },
     { key: "landmarks", label: "Landmarks", cases: landmarks },
-    { key: "flips", label: "Biggest flips", cases: flips },
-    { key: "close", label: "Closest 5–4s", cases: close },
+    { key: "flips", label: "Biggest swings", cases: flips },
+    { key: "close", label: "Closest votes", cases: close },
     { key: "misses", label: "Biggest misses", cases: misses },
     { key: "india", label: "India", cases: india },
   ];
