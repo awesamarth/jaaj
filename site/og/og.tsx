@@ -43,5 +43,47 @@ function Card() {
   );
 }
 
-createRoot(document.getElementById("og")!).render(<Card />);
+// tweet card: the bill (1200×675)
+function Cost() {
+  const rows: [string, string][] = [
+    ["Cases", "905"],
+    ["Jev calls", "11,339"],
+    ["Tokens read", "106 million"],
+    ["Price", "$0.021 per million tokens"],
+  ];
+  return (
+    <div className="og og--cost">
+      <div className="og__top">
+        <span className="nameplate nameplate--a og__np">
+          <span className="nameplate__jev">Jev</span>
+          <span className="nameplate__v">v.</span>
+          <span className="nameplate__court">The Court</span>
+        </span>
+        <span>The bill</span>
+      </div>
+      <div className="cost">
+        <div className="cost__left">
+          <div className="og__kicker">Total cost of the experiment</div>
+          <div className="cost__big">$2.23</div>
+          <div className="cost__sub">to run 905 Supreme Court cases through Jev, one part of the argument at a time.</div>
+        </div>
+        <dl className="cost__rows">
+          {rows.map(([k, v]) => (
+            <div key={k}>
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))}
+          <div className="cost__total">
+            <dt>Total</dt>
+            <dd>$2.23</dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+}
+
+const card = new URLSearchParams(location.search).get("card");
+createRoot(document.getElementById("og")!).render(card === "cost" ? <Cost /> : <Card />);
 document.fonts.ready.then(() => document.documentElement.setAttribute("data-ready", "1"));

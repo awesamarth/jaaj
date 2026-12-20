@@ -58,7 +58,7 @@ const evalJs = async (expr: string) => (await send("Runtime.evaluate", { express
 await send("Runtime.enable");
 await send("Log.enable");
 await send("Page.enable");
-await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: mobile ? 2 : 1, mobile });
+await send("Emulation.setDeviceMetricsOverride", { width: W, height: H, deviceScaleFactor: Number(args.scale ?? (mobile ? 2 : 1)), mobile });
 if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true });
 await send("Page.navigate", { url });
 await sleep(wait);
@@ -67,8 +67,16 @@ if (args.eval) {
   await sleep(600);
 }
 
-async function snap(name: string) {
-  const r = await send("Page.captureScreenshot", { format: "png" });
+async function snap(name: string, sel?: string) {
+  // --el: clip the capture to the element (selector = the --at target, or --el value in replay mode)
+  const target = sel ?? (typeof args.el === "string" ? args.el : undefined);
+  let clip: any;
+  if (args.el && target) {
+    const pad = Number(args.pad ?? 24);
+    const r = await evalJs(`(()=>{const e=document.querySelector(${JSON.stringify(target)}); if(!e) return null; const b=e.getBoundingClientRect(); return {x:b.left+scrollX,y:b.top+scrollY,w:b.width,h:b.height};})()`);
+    if (r) clip = { x: Math.max(0, r.x - pad), y: Math.max(0, r.y - pad), width: r.w + pad * 2, height: r.h + pad * 2, scale: 1 };
+  }
+  const r = await send("Page.captureScreenshot", clip ? { format: "png", clip, captureBeyondViewport: true } : { format: "png" });
   await Bun.write(`${out}-${name}.png`, Buffer.from(r.data, "base64"));
   console.log(`${out}-${name}.png`);
 }
@@ -101,10 +109,10 @@ if (args.replayAt) {
   for (const sec of at) {
     if (sec === "none") {}
     else if (sec === "top") await evalJs("window.scrollTo(0,0)");
-    else if (sec.startsWith(".")) await evalJs(`(()=>{const e=document.querySelector(${JSON.stringify(sec)}); if(e){ e.scrollIntoView({block:"start"}); window.scrollBy(0, -70);} })()`);
+    else if (sec.startsWith(".") || sec.startsWith("#")) await evalJs(`(()=>{const e=document.querySelector(${JSON.stringify(sec)}); if(e){ e.scrollIntoView({block:"start"}); window.scrollBy(0, -70);} })()`);
     else await evalJs(`(()=>{const e=document.getElementById(${JSON.stringify(sec)}); if(e){ e.scrollIntoView({block:"start"}); window.scrollBy(0, 40);} })()`);
     await sleep(Number(args.dwell ?? 1800));
-    await snap(sec.replace(/[^a-z0-9_-]/gi, ""));
+    await snap(sec.replace(/[^a-z0-9_-]/gi, ""), sec.startsWith(".") || sec.startsWith("#") ? sec : undefined);
   }
 }
 if (logs.length) console.log("CONSOLE:\n" + [...new Set(logs)].join("\n"));
