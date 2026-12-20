@@ -66,7 +66,7 @@ export function Hero(props: { index: SiteIndex; onPlay: () => void; variant: "a"
         <div className="frontgrid">
           <article className="lead">
             <div className="lead__kicker">The experiment</div>
-            <h2 className="lead__head">AI calls {pct(headPct)} of Supreme Court cases it had never seen</h2>
+            <h2 className="lead__head">AI correctly predicts {pct(headPct)} of Supreme Court rulings it couldn't have memorized</h2>
             <p className="lead__deck">
               We gave Jev, a decision model from TypeSafe, the oral arguments and kept the rulings from it.
               {clean && gap > 0 ? <> On the Court's two most recent terms, cases it couldn't have memorized, it beat the obvious guess by {gap} points.</> : null}

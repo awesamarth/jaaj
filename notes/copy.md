@@ -17,7 +17,7 @@ Dateline bar (one line, small caps, rules above and below):
 `Vol. I, No. 1` · `{Weekday, Month D, YYYY of generatedAt}` · `905 cases` · `Cost to print: $2.23`
 
 Lead headline:
-**AI calls 79% of Supreme Court cases it had never seen**
+**AI correctly predicts 79% of Supreme Court rulings it couldn't have memorized**
 
 Deck (subhead):
 We gave Jev the oral arguments and kept the rulings from it. On the Court's two most recent terms, cases it couldn't have memorized, it beat the obvious guess by 12 points.
