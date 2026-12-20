@@ -352,7 +352,7 @@ function detail(c: CaseFile, r: RunFile): CaseDetail {
 // ───────── other models (Claude / GPT via CLI, src/llm.ts) ─────────
 const RIVALS = [
   { model: "claude-opus-5-5", label: "Claude Opus 5.5" },
-  { model: "gpt-6.2-sol", label: "GPT-6.2" },
+  { model: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
 ];
 async function rivalP(model: string, mode: "live" | "memo", id: string): Promise<number | null> {
   const r = await readJson<{ p_petitioner: number }>(p(`data/runs/llm/${model}/${mode}/${id}.json`));

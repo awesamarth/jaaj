@@ -11,7 +11,7 @@ import { p, pool, readJson, toks, writeJson } from "./lib/util";
 
 export const MODELS = {
   claude: { id: "claude-opus-5-5", label: "Claude Opus 5.5" },
-  gpt: { id: "gpt-6.2-sol", label: "GPT-6.2" },
+  gpt: { id: "gpt-6.2-sol", label: "GPT-6.2 Sol" },
 } as const;
 type Who = keyof typeof MODELS;
 
